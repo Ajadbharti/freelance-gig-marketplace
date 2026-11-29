@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import ClientDashboardSidebar from "@/components/client-dashboard/ClientDashboardSidebar";
 import ClientDashboardHeader from "@/components/client-dashboard/ClientDashboardHeader";
 import OrderDetailsHeader from "./OrderDetailsHeader";
@@ -64,6 +65,35 @@ export default function ClientOrderDetailsView({ initialOrderId = "ORD-8812" }) 
       const textarea = el.querySelector("textarea");
       if (textarea) textarea.focus();
     }
+  }
+
+  if (!order) {
+    return (
+      <div className="min-h-screen bg-slate-50/60 text-slate-900 flex selection:bg-violet-500/20 selection:text-violet-900">
+        <ClientDashboardSidebar
+          activeNav="orders"
+          mobileOpen={mobileSidebarOpen}
+          onCloseMobile={() => setMobileSidebarOpen(false)}
+        />
+        <div className="flex-1 lg:pl-72 flex flex-col min-w-0">
+          <ClientDashboardHeader onOpenMobile={() => setMobileSidebarOpen(true)} />
+          <main className="flex-1 p-8 max-w-md mx-auto w-full flex flex-col items-center justify-center text-center">
+            <div className="p-8 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-4">
+              <h3 className="text-lg font-bold text-slate-900">Order Not Found</h3>
+              <p className="text-sm text-slate-500">
+                Order "{initialOrderId}" was not found or has been removed. Active orders placed will appear here.
+              </p>
+              <Link
+                href="/client/orders"
+                className="inline-flex px-4 py-2.5 bg-violet-600 text-white rounded-xl text-xs font-semibold hover:bg-violet-700 transition"
+              >
+                Back to Orders
+              </Link>
+            </div>
+          </main>
+        </div>
+      </div>
+    );
   }
 
   return (

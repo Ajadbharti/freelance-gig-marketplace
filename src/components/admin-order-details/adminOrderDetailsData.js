@@ -313,11 +313,11 @@ export function buildOrderAuditHistory(order) {
  */
 export function getOrderDetailsById(id) {
   const match = INITIAL_ORDERS_DATA.find((o) => o.id === id);
-  const order = match || INITIAL_ORDERS_DATA[0];
+  if (!match) return null;
 
   return {
-    ...order,
-    milestones: buildOrderMilestones(order),
-    auditHistory: buildOrderAuditHistory(order),
+    ...match,
+    milestones: buildOrderMilestones(match),
+    auditHistory: buildOrderAuditHistory(match),
   };
 }

@@ -3,8 +3,9 @@
 import { useMemo, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, SlidersHorizontal, X, Sparkles, ShieldCheck, ArrowRight, LayoutDashboard, Briefcase } from "lucide-react";
 import { useMarketplace } from "@/context/MarketplaceContext";
+import { useAuth } from "@/context/AuthContext";
 import { categories } from "@/data/categories";
 import GigCard from "@/components/gigs/GigCard";
 import FilterSidebar from "@/components/gigs/FilterSidebar";
@@ -13,6 +14,7 @@ export default function GigsExplorer() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { gigs } = useMarketplace();
+  const { user } = useAuth();
 
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
@@ -49,28 +51,28 @@ export default function GigsExplorer() {
     return categories.find((c) => c.slug === selectedCategory) || null;
   }, [selectedCategory]);
 
-  const categoryTitle = currentCategoryObj ? currentCategoryObj.name.toUpperCase() : "ALL SERVICES";
+  const categoryTitle = currentCategoryObj ? currentCategoryObj.name : "All Services";
 
   // Active criteria chips
   const activeChips = useMemo(() => {
     const chips = [];
     if (selectedCategory && selectedCategory !== "all") {
-      chips.push({ id: "cat", label: `CATEGORY: ${currentCategoryObj?.name || selectedCategory}` });
+      chips.push({ id: "cat", label: `Category: ${currentCategoryObj?.name || selectedCategory}` });
     }
     if (deliveryTime && deliveryTime !== "any") {
-      chips.push({ id: "del", label: `DELIVERY: Up to ${deliveryTime} Days` });
+      chips.push({ id: "del", label: `Delivery: Up to ${deliveryTime} Days` });
     }
     if (minBudget || maxBudget) {
-      chips.push({ id: "budget", label: `BUDGET: ₹${minBudget || "0"} - ₹${maxBudget || "∞"}` });
+      chips.push({ id: "budget", label: `Budget: ₹${minBudget || "0"} - ₹${maxBudget || "∞"}` });
     }
     if (selectedTiers.length > 0) {
-      chips.push({ id: "tiers", label: `TIER: ${selectedTiers.join(", ").toUpperCase()}` });
+      chips.push({ id: "tiers", label: `Tier: ${selectedTiers.join(", ")}` });
     }
     if (minRating && minRating !== "0") {
-      chips.push({ id: "rating", label: `RATING: ${minRating}★ & Up` });
+      chips.push({ id: "rating", label: `Rating: ${minRating}★ & Up` });
     }
     if (queryTerm) {
-      chips.push({ id: "q", label: `SEARCH: ${queryTerm}` });
+      chips.push({ id: "q", label: `Search: "${queryTerm}"` });
     }
     return chips;
   }, [selectedCategory, currentCategoryObj, deliveryTime, minBudget, maxBudget, selectedTiers, minRating, queryTerm]);
@@ -78,7 +80,7 @@ export default function GigsExplorer() {
   function removeChip(id) {
     if (id === "cat") {
       setSelectedCategory("all");
-      router.push("/gigs");
+      router.push("/explore");
     } else if (id === "del") {
       setDeliveryTime("any");
     } else if (id === "budget") {
@@ -89,7 +91,7 @@ export default function GigsExplorer() {
     } else if (id === "rating") {
       setMinRating("0");
     } else if (id === "q") {
-      router.push("/gigs");
+      router.push("/explore");
     }
   }
 
@@ -101,7 +103,7 @@ export default function GigsExplorer() {
     setSelectedTiers([]);
     setMinRating("0");
     if (queryTerm || categoryParam !== "all") {
-      router.push("/gigs");
+      router.push("/explore");
     }
   }
 
@@ -117,7 +119,7 @@ export default function GigsExplorer() {
       const q = queryTerm.toLowerCase();
       list = list.filter(
         (g) =>
-          g.title.toLowerCase().includes(q) ||
+          g.title?.toLowerCase().includes(q) ||
           g.skills?.some((s) => s.toLowerCase().includes(q)) ||
           g.tags?.some((t) => t.toLowerCase().includes(q))
       );
@@ -163,124 +165,128 @@ export default function GigsExplorer() {
     return list;
   }, [gigs, selectedCategory, queryTerm, deliveryTime, minBudget, maxBudget, selectedTiers, minRating, sortMode]);
 
+  const dashboardHref =
+    user?.role === "admin"
+      ? "/admin/dashboard"
+      : user?.role === "freelancer"
+      ? "/freelancer/dashboard"
+      : "/client/dashboard";
+
   return (
-    <div className="min-h-screen bg-[#f8f9ff]">
-      {/* Top Header Section matching screenshot */}
-      <section className="w-full border-b border-[#e5e7eb] bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+    <div className="min-h-screen bg-slate-50/60 pb-16">
+      {/* Modern Page Header */}
+      <section className="w-full border-b border-slate-200/80 bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           {/* Breadcrumb */}
-          <nav className="mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#6e7a73]">
-            <Link href="/gigs" className="hover:text-[#005d42]">
-              MARKETPLACE
+          <nav className="mb-3 flex items-center gap-2 text-xs font-medium text-slate-500">
+            <Link href="/" className="hover:text-violet-600 transition">
+              Home
+            </Link>
+            <span>/</span>
+            <Link href="/explore" className="hover:text-violet-600 transition">
+              Marketplace
             </Link>
             {currentCategoryObj && (
               <>
-                <span className="text-[#6e7a73]/50">/</span>
-                <span className="font-bold text-[#0b1c30]">{currentCategoryObj.name.toUpperCase()}</span>
+                <span>/</span>
+                <span className="font-semibold text-slate-900">{currentCategoryObj.name}</span>
               </>
             )}
           </nav>
 
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              {/* Published Gig Catalog Badge */}
-              <div className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#0047bf]">
-                <span className="h-2 w-2 bg-[#0047bf]" />
-                <span>PUBLISHED GIG CATALOG</span>
+              {/* Badge */}
+              <div className="mb-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-violet-50 text-violet-700 text-xs font-semibold border border-violet-100">
+                <Sparkles className="w-3.5 h-3.5 text-violet-600" />
+                <span>Verified Service Catalog</span>
               </div>
 
               {/* Title */}
-              <h1 className="font-headline text-3xl font-bold uppercase tracking-tight text-[#0b1c30] sm:text-4xl">
-                {selectedCategory === "all" ? "ALL SERVICES" : `${categoryTitle} SERVICES`}
+              <h1 className="font-headline text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                {selectedCategory === "all" ? "Explore Marketplace Services" : `${categoryTitle} Services`}
               </h1>
 
               {/* Subtitle */}
-              <p className="mt-1 font-sans text-xs text-[#3e4943]">
-                Displaying {filteredGigs.length} published gigs
+              <p className="mt-1 text-sm text-slate-500 max-w-2xl">
+                Browse professional services delivered by verified specialists under secure simulated milestone escrow.
               </p>
             </div>
 
-            {/* Brutalist Sort Box */}
-            <div className="flex items-center self-start border border-[#0b1c30] bg-white md:self-auto rounded-none">
-              <label
-                htmlFor="sortSelect"
-                className="border-r border-[#0b1c30] bg-[#eff4ff] px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#0b1c30]"
-              >
-                SORT
-              </label>
+            {/* Modern Sort Controls */}
+            <div className="flex items-center gap-2 self-start md:self-auto">
+              <span className="text-xs font-semibold text-slate-500">Sort by:</span>
               <div className="relative">
                 <select
                   id="sortSelect"
                   value={sortMode}
                   onChange={(e) => setSortMode(e.target.value)}
-                  className="cursor-pointer appearance-none bg-white py-1.5 pl-3 pr-8 font-mono text-xs font-semibold text-[#0b1c30] focus:outline-none rounded-none"
+                  className="cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white py-2 pl-3.5 pr-8 text-xs font-semibold text-slate-800 focus:border-violet-600 focus:outline-none focus:ring-2 focus:ring-violet-500/10 shadow-2xs transition"
                 >
                   <option value="best-match">Best Match</option>
                   <option value="rating">Highest Rated</option>
                   <option value="price-low">Price: Low to High</option>
                   <option value="price-high">Price: High to Low</option>
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-2 top-2 h-3.5 w-3.5 text-[#565e74]" />
+                <ChevronDown className="pointer-events-none absolute right-2.5 top-3 h-3.5 w-3.5 text-slate-400" />
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Active Criteria Bar */}
+      {/* Active Criteria Chips Bar */}
       {activeChips.length > 0 && (
-        <section className="w-full border-b border-[#e5e7eb] bg-white py-2.5">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
+        <section className="w-full border-b border-slate-200/80 bg-white py-3">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#3e4943]">
-                ACTIVE CRITERIA:
+              <span className="text-xs font-semibold text-slate-500 mr-1">
+                Active filters:
               </span>
               {activeChips.map((chip) => (
                 <div
                   key={chip.id}
-                  className="inline-flex items-center border border-[#0b1c30] bg-white px-2 py-0.5 shadow-[2px_2px_0px_#0b1c30] rounded-none"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50/80 px-2.5 py-1 text-xs font-medium text-violet-800"
                 >
-                  <span className="mr-1.5 font-mono text-[11px] font-bold text-[#0b1c30]">
-                    {chip.label}
-                  </span>
+                  <span>{chip.label}</span>
                   <button
                     type="button"
                     aria-label={`Remove ${chip.label}`}
                     onClick={() => removeChip(chip.id)}
-                    className="flex items-center text-[#565e74] hover:text-[#ba1a1a]"
+                    className="flex items-center text-violet-500 hover:text-violet-900 transition cursor-pointer"
                   >
-                    <X className="h-3 w-3" />
+                    <X className="h-3.5 w-3.5" />
                   </button>
                 </div>
               ))}
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="ml-2 font-mono text-[11px] font-bold uppercase text-[#0b1c30] underline hover:text-[#005d42]"
+                className="ml-2 text-xs font-semibold text-violet-700 hover:text-violet-900 hover:underline cursor-pointer"
               >
-                CLEAR ALL
+                Clear all
               </button>
             </div>
 
-            <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#005d42]">
-              <span>FAST ESCROW CHECKOUT</span>
-              <span className="h-2 w-2 bg-[#005d42]" />
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <span>Escrow Protected Checkout</span>
             </div>
           </div>
         </section>
       )}
 
-      {/* Body Section: Filters Sidebar + Feed Grid */}
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        {/* Mobile filter toggle */}
+      {/* Body: Filters Sidebar + Feed Grid */}
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {/* Mobile filter toggle button */}
         <div className="mb-4 lg:hidden">
           <button
             type="button"
             onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
-            className="flex w-full items-center justify-center gap-2 border border-[#0b1c30] bg-white py-2 font-mono text-xs font-bold uppercase text-[#0b1c30] shadow-[2px_2px_0px_#0b1c30] rounded-none"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-semibold text-slate-800 shadow-2xs"
           >
-            <SlidersHorizontal className="h-4 w-4 text-[#005d42]" />
-            {mobileFilterOpen ? "HIDE FILTERS" : "SHOW FILTERS"}
+            <SlidersHorizontal className="h-4 w-4 text-violet-600" />
+            <span>{mobileFilterOpen ? "Hide Filters" : "Show Filters & Sorting"}</span>
           </button>
         </div>
 
@@ -292,9 +298,9 @@ export default function GigsExplorer() {
               setSelectedCategory={(cat) => {
                 setSelectedCategory(cat);
                 if (cat === "all") {
-                  router.push("/gigs");
+                  router.push("/explore");
                 } else {
-                  router.push(`/gigs?category=${cat}`);
+                  router.push(`/explore?category=${cat}`);
                 }
               }}
               deliveryTime={deliveryTime}
@@ -315,38 +321,83 @@ export default function GigsExplorer() {
           </div>
 
           {/* Right Column: Feed Grid (col-span-9) */}
-          <div className="lg:col-span-9">
-            {/* Feed Status Header matching screenshot */}
-            <div className="mb-4 flex items-center justify-between border border-[#e5e7eb] bg-white px-3 py-2 shadow-[2px_2px_0px_#0b1c30] rounded-none">
-              <div className="flex items-center gap-2 font-mono text-xs text-[#0b1c30]">
-                <span className="h-2 w-2 bg-[#005d42]" />
-                <span className="font-bold">FEED STATUS: LIVE</span>
-                <span className="text-[#6e7a73]/40">|</span>
-                <span className="text-[#565e74] uppercase">
-                  {filteredGigs.length} OF {gigs.length} GIGS LOADED
+          <div className="lg:col-span-9 space-y-6">
+            {/* Header info row */}
+            <div className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-white px-4 py-3 shadow-2xs">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span>Live Marketplace Feed</span>
+                <span className="text-slate-300">|</span>
+                <span className="text-slate-500 font-normal">
+                  Showing {filteredGigs.length} {filteredGigs.length === 1 ? "gig" : "gigs"}
                 </span>
               </div>
+
+              {user && (
+                <Link
+                  href={dashboardHref}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-700 hover:text-violet-900 transition"
+                >
+                  <LayoutDashboard className="w-3.5 h-3.5" />
+                  <span>Return to Dashboard</span>
+                </Link>
+              )}
             </div>
 
-            {/* Empty State */}
+            {/* Empty State vs Gigs Grid */}
             {filteredGigs.length === 0 ? (
-              <div className="border border-[#e5e7eb] bg-white p-12 text-center shadow-[3px_3px_0px_#0b1c30] rounded-none">
-                <h3 className="font-headline text-lg font-bold uppercase text-[#0b1c30]">
-                  NO GIGS MATCH THESE CRITERIA
-                </h3>
-                <p className="mt-1 font-sans text-sm text-[#3e4943]">
-                  Try adjusting or clearing your filters to see more results.
-                </p>
-                <button
-                  type="button"
-                  onClick={clearAllFilters}
-                  className="mt-4 px-5 py-2.5 bg-[#005d42] text-white border border-[#005d42] font-semibold text-xs uppercase tracking-wide hover:bg-[#047857] shadow-[2px_2px_0px_#0b1c30] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all rounded-none"
-                >
-                  CLEAR ALL FILTERS
-                </button>
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-8 sm:p-12 text-center shadow-xs space-y-5">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-500/20">
+                  <Briefcase className="h-7 w-7" />
+                </div>
+
+                <div className="max-w-md mx-auto space-y-2">
+                  <h2 className="text-xl font-bold text-slate-900">
+                    {activeChips.length > 0
+                      ? "No services match your filters"
+                      : "No services published yet"}
+                  </h2>
+                  <p className="text-sm text-slate-500 leading-relaxed">
+                    {activeChips.length > 0
+                      ? "Try clearing some filters or searching with a different term to explore available gigs."
+                      : "The marketplace is clean and ready. Freelancers create and submit their custom gigs, which appear here once approved by the administrator."}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                  {activeChips.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={clearAllFilters}
+                      className="px-5 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-semibold shadow-xs transition cursor-pointer"
+                    >
+                      Clear All Filters
+                    </button>
+                  ) : (
+                    <>
+                      <Link
+                        href={user?.role === "freelancer" ? "/freelancer/gigs/new" : "/register?role=freelancer"}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white rounded-xl text-xs font-semibold shadow-md shadow-violet-500/20 transition cursor-pointer"
+                      >
+                        <Sparkles className="w-4 h-4" />
+                        <span>{user?.role === "freelancer" ? "Create Your First Gig" : "Join as a Freelancer & Publish Gigs"}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </Link>
+
+                      {user && (
+                        <Link
+                          href={dashboardHref}
+                          className="px-5 py-2.5 border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl text-xs font-semibold transition"
+                        >
+                          Back to My Dashboard
+                        </Link>
+                      )}
+                    </>
+                  )}
+                </div>
               </div>
             ) : (
-              /* 3-Column Brutalist Gig Grid matching screenshot */
+              /* 3-Column Modern Gig Grid */
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
                 {filteredGigs.map((gig) => (
                   <GigCard key={gig.id} gig={gig} />
@@ -354,57 +405,69 @@ export default function GigsExplorer() {
               </div>
             )}
 
-            {/* Protocol Banner Below Grid matching screenshot */}
-            <div className="mt-8 flex flex-col md:flex-row items-center justify-between border border-[#e5e7eb] bg-white p-5 shadow-[3px_3px_0px_#0b1c30] gap-4 rounded-none">
+            {/* Escrow Assurance Banner */}
+            <div className="flex flex-col sm:flex-row items-center justify-between rounded-2xl bg-gradient-to-br from-violet-50/80 to-indigo-50/60 border border-violet-100 p-6 gap-4 shadow-2xs">
               <div className="flex items-center gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#005d42] text-white shadow-[2px_2px_0px_#0b1c30] rounded-none">
-                  <span className="text-xl">🛡</span>
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white shadow-md shadow-violet-500/20">
+                  <ShieldCheck className="h-6 w-6" />
                 </div>
                 <div>
-                  <h3 className="font-headline text-sm font-bold uppercase tracking-wider text-[#0b1c30]">
-                    MILESTONE-BACKED ESCROW SYSTEM
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Simulated Milestone Escrow Protection
                   </h3>
-                  <p className="text-xs text-[#3e4943] mt-0.5">
-                    Contract payments are locked until deliverables pass technical automated checklists and code reviews.
+                  <p className="text-xs text-slate-600 mt-0.5 max-w-xl leading-relaxed">
+                    Client funds are safeguarded in escrow and released only upon satisfactory review and delivery approval. 100% transparent and safe.
                   </p>
                 </div>
               </div>
-              <Link
-                href="/orders"
-                className="shrink-0 px-4 py-2 bg-[#0b1c30] text-white font-mono text-xs font-bold uppercase tracking-wide hover:bg-[#1a2e45] shadow-[2px_2px_0px_#0b1c30] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all rounded-none"
-              >
-                READ SECURITY PROTOCOL
-              </Link>
+
+              {user ? (
+                <Link
+                  href={dashboardHref}
+                  className="shrink-0 px-4 py-2 rounded-xl bg-white border border-violet-200 text-xs font-semibold text-violet-700 hover:bg-violet-50 shadow-2xs transition"
+                >
+                  View My Dashboard
+                </Link>
+              ) : (
+                <Link
+                  href="/register"
+                  className="shrink-0 px-4 py-2 rounded-xl bg-violet-600 text-xs font-semibold text-white hover:bg-violet-700 shadow-xs transition"
+                >
+                  Get Started Free
+                </Link>
+              )}
             </div>
 
-            {/* Pagination Footer matching screenshot */}
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-between border-t border-[#e5e7eb] pt-6 font-mono text-xs">
-              <span className="font-mono text-xs uppercase tracking-wider text-[#0b1c30] font-bold">
-                PAGE 1 OF 1 ({filteredGigs.length} ENTRIES)
-              </span>
-              <div className="flex items-center gap-1.5 mt-3 sm:mt-0">
-                <button
-                  type="button"
-                  aria-label="Previous Page"
-                  className="h-8 w-8 border border-[#0b1c30] bg-white text-[#0b1c30] flex items-center justify-center font-bold hover:bg-[#eff4ff] rounded-none"
-                >
-                  &lt;
-                </button>
-                <button
-                  type="button"
-                  className="h-8 w-8 bg-[#005d42] text-white flex items-center justify-center font-bold shadow-[1px_1px_0px_#0b1c30] rounded-none"
-                >
-                  1
-                </button>
-                <button
-                  type="button"
-                  aria-label="Next Page"
-                  className="h-8 w-8 border border-[#0b1c30] bg-white text-[#0b1c30] flex items-center justify-center font-bold hover:bg-[#eff4ff] rounded-none"
-                >
-                  &gt;
-                </button>
+            {/* Pagination footer (if gigs exist) */}
+            {filteredGigs.length > 0 && (
+              <div className="flex flex-col sm:flex-row items-center justify-between border-t border-slate-200/80 pt-6 text-xs text-slate-500">
+                <span>
+                  Showing {filteredGigs.length} of {filteredGigs.length} services
+                </span>
+                <div className="flex items-center gap-2 mt-3 sm:mt-0">
+                  <button
+                    type="button"
+                    disabled
+                    className="h-8 px-3 rounded-lg border border-slate-200 bg-white text-slate-400 font-semibold cursor-not-allowed opacity-60"
+                  >
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    className="h-8 w-8 rounded-lg bg-violet-600 text-white font-bold shadow-xs"
+                  >
+                    1
+                  </button>
+                  <button
+                    type="button"
+                    disabled
+                    className="h-8 px-3 rounded-lg border border-slate-200 bg-white text-slate-400 font-semibold cursor-not-allowed opacity-60"
+                  >
+                    Next
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </section>

@@ -3,8 +3,9 @@ import GigsExplorer from "@/components/gigs/GigsExplorer";
 import { GigGridSkeleton } from "@/components/ui/LoadingSkeleton";
 
 export const metadata = {
-  title: "Explore Gigs | GigCraft",
-  description: "Browse verified engineering, design, and architecture specs contracting under multi-signature deterministic escrow.",
+  title: "Explore Services & Gigs | GigMarket",
+  description:
+    "Browse professional freelance gigs, verified talents, and engineering services under secure simulated milestone escrow.",
 };
 
 export default function GigsPage() {

@@ -187,6 +187,21 @@ export function MarketplaceProvider({ children }) {
       localStorage.removeItem("gigcraft_v5:orders");
       localStorage.removeItem("gigcraft_v5:reviews");
 
+      // One-time purge of legacy clean keys for clean marketplace launch
+      const isMarketplaceCleanReset = localStorage.getItem("gigmarket_v6_clean_initialized");
+      if (!isMarketplaceCleanReset) {
+        localStorage.removeItem("gigcraft_clean:gigs");
+        localStorage.removeItem("gigcraft_clean:freelancers");
+        localStorage.removeItem("gigcraft_clean:orders");
+        localStorage.removeItem("gigcraft_clean:reviews");
+        localStorage.removeItem("gigmarket:gigs");
+        localStorage.removeItem("gigmarket:freelancers");
+        localStorage.removeItem("gigmarket:orders");
+        localStorage.removeItem("gigmarket:reviews");
+        localStorage.removeItem("gigcraft_admin:reports");
+        localStorage.setItem("gigmarket_v6_clean_initialized", "true");
+      }
+
       const savedGigs = localStorage.getItem("gigcraft_clean:gigs");
       if (savedGigs) {
         const parsed = JSON.parse(savedGigs);

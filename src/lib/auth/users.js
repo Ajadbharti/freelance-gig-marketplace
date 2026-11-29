@@ -17,30 +17,6 @@ const DEFAULT_USERS = [
     createdAt: "2026-11-20T00:00:00.000Z",
     lastLoginAt: new Date().toISOString(),
   },
-  {
-    id: "usr-demo-client",
-    name: "Enterprise Client",
-    email: "client@gigcraft.io",
-    password: "ClientPass2026!",
-    role: "client",
-    status: "active",
-    avatar: "https://api.dicebear.com/7.x/initials/svg?seed=Enterprise+Client&backgroundColor=0047bf,0b1c30",
-    initials: "EC",
-    createdAt: "2026-11-20T00:00:00.000Z",
-    lastLoginAt: new Date().toISOString(),
-  },
-  {
-    id: "usr-demo-freelancer",
-    name: "Priya Sharma (Fullstack Specialist)",
-    email: "freelancer@gigcraft.io",
-    password: "FreelancerPass2026!",
-    role: "freelancer",
-    status: "active",
-    avatar: "https://api.dicebear.com/7.x/initials/svg?seed=Priya+Sharma&backgroundColor=047857,0f172a",
-    initials: "PS",
-    createdAt: "2026-11-20T00:00:00.000Z",
-    lastLoginAt: new Date().toISOString(),
-  },
 ];
 
 function ensureDirectory() {

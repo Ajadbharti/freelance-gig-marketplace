@@ -1,9 +1,9 @@
 "use client";
 
-import { SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal, RotateCcw } from "lucide-react";
 
 export const SERVICE_TYPE_CATEGORIES = [
-  { slug: "all", label: "All services" },
+  { slug: "all", label: "All Services" },
   { slug: "web-development", label: "Web Development" },
   { slug: "graphics-design", label: "Graphics & Design" },
   { slug: "writing-translation", label: "Writing & Translation" },
@@ -22,7 +22,7 @@ export const DELIVERY_OPTIONS = [
 ];
 
 export const BUDGET_CHIPS = [
-  { label: "UNDER ₹2,000", min: "", max: "2000" },
+  { label: "Under ₹2,000", min: "", max: "2000" },
   { label: "₹2,000 - ₹5,000", min: "2000", max: "5000" },
   { label: "₹5,000 - ₹10,000", min: "5000", max: "10000" },
   { label: "₹10,000+", min: "10000", max: "" },
@@ -30,9 +30,9 @@ export const BUDGET_CHIPS = [
 
 export const SELLER_TIERS = [
   { key: "pro", label: "Pro Verified", isPro: true },
-  { key: "top_rated", label: "Top Rated", count: 389 },
-  { key: "level2", label: "Level 2", count: 512 },
-  { key: "rising", label: "Rising Talent", count: 194 },
+  { key: "top_rated", label: "Top Rated" },
+  { key: "level2", label: "Level 2 Seller" },
+  { key: "rising", label: "Rising Talent" },
 ];
 
 export default function FilterSidebar({
@@ -49,7 +49,7 @@ export default function FilterSidebar({
   minRating = "0",
   setMinRating,
   categoryCounts = {},
-  totalCount = 6,
+  totalCount = 0,
   onApply,
   onReset,
 }) {
@@ -75,27 +75,28 @@ export default function FilterSidebar({
     (minBudget || maxBudget ? 1 : 0);
 
   return (
-    <aside aria-label="Filters" className="border border-[#e5e7eb] bg-white p-5 shadow-[3px_3px_0px_#0b1c30]">
+    <aside aria-label="Filters" className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
       {/* Filters Header */}
-      <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-3">
+      <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
         <div className="flex items-center gap-2">
-          <SlidersHorizontal className="h-4 w-4 text-[#005d42]" />
-          <h2 className="font-headline text-base font-bold uppercase tracking-wider text-[#0b1c30]">
-            FILTERS
+          <SlidersHorizontal className="h-4 w-4 text-violet-600" />
+          <h2 className="font-sans text-sm font-bold text-slate-900">
+            Filters
           </h2>
         </div>
-        <span className="border border-[#e5e7eb] bg-[#eff4ff] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0b1c30]">
-          ACTIVE: {activeCount}
-        </span>
+        {activeCount > 0 && (
+          <span className="rounded-md bg-violet-50 px-2 py-0.5 text-[11px] font-bold text-violet-700 border border-violet-100">
+            {activeCount} Active
+          </span>
+        )}
       </div>
 
-      <div className="space-y-6 pt-4">
-        {/* [01] SERVICE TYPE */}
+      <div className="space-y-6 pt-4 text-xs">
+        {/* Service Type / Category */}
         <div>
-          <div className="flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wider text-[#0b1c30]">
-            <span>SERVICE TYPE</span>
-            <span className="text-[#6e7a73] font-mono">[01]</span>
-          </div>
+          <h3 className="font-semibold text-slate-800 uppercase tracking-wider text-[11px]">
+            Service Categories
+          </h3>
           <div className="mt-3 space-y-2">
             {SERVICE_TYPE_CATEGORIES.map((st) => {
               const isSelected = (selectedCategory || "all") === st.slug;
@@ -104,23 +105,23 @@ export default function FilterSidebar({
               return (
                 <label
                   key={st.slug}
-                  className="flex cursor-pointer items-center justify-between text-xs text-[#0b1c30] hover:text-[#005d42]"
+                  className="flex cursor-pointer items-center justify-between text-slate-600 hover:text-slate-900 transition"
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
                     <input
                       type="radio"
                       name="serviceTypeRadio"
                       value={st.slug}
                       checked={isSelected}
                       onChange={() => handleCategoryChange(st.slug)}
-                      className="h-3.5 w-3.5 accent-[#005d42]"
+                      className="h-4 w-4 accent-violet-600 cursor-pointer"
                     />
-                    <span className={isSelected ? "font-bold text-[#0b1c30]" : ""}>
+                    <span className={isSelected ? "font-bold text-violet-700" : ""}>
                       {st.label}
                     </span>
                   </div>
-                  {st.slug !== "all" && (
-                    <span className="font-mono text-[11px] text-[#6e7a73]">{count}</span>
+                  {st.slug !== "all" && count > 0 && (
+                    <span className="text-[10px] text-slate-400 font-medium">({count})</span>
                   )}
                 </label>
               );
@@ -128,17 +129,16 @@ export default function FilterSidebar({
           </div>
         </div>
 
-        {/* [02] DELIVERY TIME */}
-        <div className="border-t border-[#e5e7eb] pt-5">
-          <div className="flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wider text-[#0b1c30]">
-            <span>DELIVERY TIME</span>
-            <span className="text-[#6e7a73] font-mono">[02]</span>
-          </div>
+        {/* Delivery Time */}
+        <div className="border-t border-slate-100 pt-5">
+          <h3 className="font-semibold text-slate-800 uppercase tracking-wider text-[11px]">
+            Delivery Time
+          </h3>
           <div className="mt-3 space-y-2">
             {DELIVERY_OPTIONS.map((opt) => (
               <label
                 key={opt.value}
-                className="flex cursor-pointer items-center gap-2 text-xs text-[#0b1c30] hover:text-[#005d42]"
+                className="flex cursor-pointer items-center gap-2.5 text-slate-600 hover:text-slate-900 transition"
               >
                 <input
                   type="radio"
@@ -146,9 +146,9 @@ export default function FilterSidebar({
                   value={opt.value}
                   checked={deliveryTime === opt.value}
                   onChange={(e) => setDeliveryTime && setDeliveryTime(e.target.value)}
-                  className="h-3.5 w-3.5 accent-[#005d42]"
+                  className="h-4 w-4 accent-violet-600 cursor-pointer"
                 />
-                <span className={deliveryTime === opt.value ? "font-bold text-[#0b1c30]" : ""}>
+                <span className={deliveryTime === opt.value ? "font-bold text-violet-700" : ""}>
                   {opt.label}
                 </span>
               </label>
@@ -156,36 +156,33 @@ export default function FilterSidebar({
           </div>
         </div>
 
-        {/* [03] BUDGET (INR) */}
-        <div className="border-t border-[#e5e7eb] pt-5">
-          <div className="flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wider text-[#0b1c30]">
-            <span>BUDGET (INR)</span>
-            <span className="text-[#6e7a73] font-mono">[03]</span>
-          </div>
+        {/* Budget (INR) */}
+        <div className="border-t border-slate-100 pt-5">
+          <h3 className="font-semibold text-slate-800 uppercase tracking-wider text-[11px]">
+            Budget Range (₹)
+          </h3>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <div>
-              <p className="font-mono text-[9px] uppercase tracking-wider text-[#6e7a73] font-semibold mb-1">MIN</p>
-              <div className="flex items-center border border-[#6e7a73] bg-white px-2 py-1.5 focus-within:border-2 focus-within:border-[#0b1c30]">
-                <span className="font-mono text-xs font-bold text-[#6e7a73] mr-1">₹</span>
+              <p className="text-[10px] text-slate-400 font-medium mb-1">Min (₹)</p>
+              <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50/50 px-2.5 py-1.5 focus-within:border-violet-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-violet-500/10 transition">
                 <input
                   type="number"
-                  placeholder="2000"
+                  placeholder="0"
                   value={minBudget}
                   onChange={(e) => setMinBudget && setMinBudget(e.target.value)}
-                  className="w-full font-mono text-xs text-[#0b1c30] placeholder:text-[#6e7a73] focus:outline-none"
+                  className="w-full text-xs text-slate-800 bg-transparent focus:outline-none"
                 />
               </div>
             </div>
             <div>
-              <p className="font-mono text-[9px] uppercase tracking-wider text-[#6e7a73] font-semibold mb-1">MAX</p>
-              <div className="flex items-center border border-[#6e7a73] bg-white px-2 py-1.5 focus-within:border-2 focus-within:border-[#0b1c30]">
-                <span className="font-mono text-xs font-bold text-[#6e7a73] mr-1">₹</span>
+              <p className="text-[10px] text-slate-400 font-medium mb-1">Max (₹)</p>
+              <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50/50 px-2.5 py-1.5 focus-within:border-violet-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-violet-500/10 transition">
                 <input
                   type="number"
-                  placeholder="15000"
+                  placeholder="Any"
                   value={maxBudget}
                   onChange={(e) => setMaxBudget && setMaxBudget(e.target.value)}
-                  className="w-full font-mono text-xs text-[#0b1c30] placeholder:text-[#6e7a73] focus:outline-none"
+                  className="w-full text-xs text-slate-800 bg-transparent focus:outline-none"
                 />
               </div>
             </div>
@@ -203,10 +200,10 @@ export default function FilterSidebar({
                     setMinBudget && setMinBudget(chip.min);
                     setMaxBudget && setMaxBudget(chip.max);
                   }}
-                  className={`border py-1 font-mono text-[10px] uppercase transition ${
+                  className={`rounded-lg py-1 px-2 text-[11px] font-medium transition cursor-pointer ${
                     active
-                      ? "border-[#0b1c30] bg-[#0b1c30] text-white font-bold"
-                      : "border-[#e5e7eb] bg-[#eff4ff] text-[#0b1c30] hover:border-[#6e7a73] hover:bg-white"
+                      ? "bg-violet-600 text-white shadow-xs font-semibold"
+                      : "bg-slate-50 text-slate-600 border border-slate-200 hover:bg-violet-50 hover:text-violet-700"
                   }`}
                 >
                   {chip.label}
@@ -216,37 +213,34 @@ export default function FilterSidebar({
           </div>
         </div>
 
-        {/* [04] SELLER TIER */}
-        <div className="border-t border-[#e5e7eb] pt-5">
-          <div className="flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wider text-[#0b1c30]">
-            <span>SELLER TIER</span>
-            <span className="text-[#6e7a73] font-mono">[04]</span>
-          </div>
+        {/* Seller Tier */}
+        <div className="border-t border-slate-100 pt-5">
+          <h3 className="font-semibold text-slate-800 uppercase tracking-wider text-[11px]">
+            Seller Level
+          </h3>
           <div className="mt-3 space-y-2">
             {SELLER_TIERS.map((tier) => {
               const checked = selectedTiers?.includes(tier.key);
               return (
                 <label
                   key={tier.key}
-                  className="flex cursor-pointer items-center justify-between text-xs text-[#0b1c30] hover:text-[#005d42]"
+                  className="flex cursor-pointer items-center justify-between text-slate-600 hover:text-slate-900 transition"
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleTier(tier.key)}
-                      className="h-3.5 w-3.5 accent-[#005d42] rounded-none"
+                      className="h-4 w-4 accent-violet-600 rounded cursor-pointer"
                     />
-                    <span className={checked ? "font-bold text-[#0b1c30]" : ""}>
+                    <span className={checked ? "font-bold text-violet-700" : ""}>
                       {tier.label}
                     </span>
                   </div>
-                  {tier.isPro ? (
-                    <span className="border border-[#005d42] bg-[#005d42] px-1.5 py-0.2 font-mono text-[9px] font-bold text-white uppercase">
+                  {tier.isPro && (
+                    <span className="rounded-md bg-violet-600 px-1.5 py-0.5 text-[9px] font-bold text-white uppercase">
                       PRO
                     </span>
-                  ) : (
-                    <span className="font-mono text-[11px] text-[#6e7a73]">{tier.count}</span>
                   )}
                 </label>
               );
@@ -254,42 +248,41 @@ export default function FilterSidebar({
           </div>
         </div>
 
-        {/* [05] REVIEW SCORE */}
-        <div className="border-t border-[#e5e7eb] pt-5">
-          <div className="flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wider text-[#0b1c30]">
-            <span>REVIEW SCORE</span>
-            <span className="text-[#6e7a73] font-mono">[05]</span>
-          </div>
+        {/* Minimum Rating */}
+        <div className="border-t border-slate-100 pt-5">
+          <h3 className="font-semibold text-slate-800 uppercase tracking-wider text-[11px]">
+            Customer Rating
+          </h3>
           <div className="mt-3 space-y-2">
-            <label className="flex cursor-pointer items-center gap-2 text-xs text-[#0b1c30] hover:text-[#005d42]">
+            <label className="flex cursor-pointer items-center gap-2.5 text-slate-600 hover:text-slate-900 transition">
               <input
                 type="radio"
                 name="minRating"
                 value="4.5"
                 checked={minRating === "4.5"}
                 onChange={(e) => setMinRating && setMinRating(e.target.value)}
-                className="h-3.5 w-3.5 accent-[#005d42]"
+                className="h-4 w-4 accent-violet-600 cursor-pointer"
               />
               <span className="flex items-center gap-1">
-                <span className="text-amber-500 font-bold">☆</span>
-                <span className={minRating === "4.5" ? "font-bold text-[#0b1c30]" : ""}>
-                  4.5 & above
+                <span className="text-amber-500 font-bold">★</span>
+                <span className={minRating === "4.5" ? "font-bold text-violet-700" : ""}>
+                  4.5 & up
                 </span>
               </span>
             </label>
-            <label className="flex cursor-pointer items-center gap-2 text-xs text-[#0b1c30] hover:text-[#005d42]">
+            <label className="flex cursor-pointer items-center gap-2.5 text-slate-600 hover:text-slate-900 transition">
               <input
                 type="radio"
                 name="minRating"
                 value="4.0"
                 checked={minRating === "4.0"}
                 onChange={(e) => setMinRating && setMinRating(e.target.value)}
-                className="h-3.5 w-3.5 accent-[#005d42]"
+                className="h-4 w-4 accent-violet-600 cursor-pointer"
               />
               <span className="flex items-center gap-1">
-                <span className="text-amber-500 font-bold">☆</span>
-                <span className={minRating === "4.0" ? "font-bold text-[#0b1c30]" : ""}>
-                  4.0 & above
+                <span className="text-amber-500 font-bold">★</span>
+                <span className={minRating === "4.0" ? "font-bold text-violet-700" : ""}>
+                  4.0 & up
                 </span>
               </span>
             </label>
@@ -297,20 +290,23 @@ export default function FilterSidebar({
         </div>
 
         {/* Filter Action Buttons */}
-        <div className="space-y-2 border-t border-[#e5e7eb] pt-5">
-          <button
-            type="button"
-            onClick={onApply}
-            className="w-full px-5 py-2.5 bg-[#005d42] text-white border border-[#005d42] font-semibold text-xs uppercase tracking-wide hover:bg-[#047857] shadow-[2px_2px_0px_#0b1c30] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all rounded-none"
-          >
-            APPLY FILTER STATE
-          </button>
+        <div className="space-y-2 border-t border-slate-100 pt-5">
+          {onApply && (
+            <button
+              type="button"
+              onClick={onApply}
+              className="w-full px-4 py-2.5 bg-violet-600 text-white font-semibold text-xs rounded-xl hover:bg-violet-700 shadow-sm transition cursor-pointer"
+            >
+              Apply Filters
+            </button>
+          )}
           <button
             type="button"
             onClick={onReset}
-            className="w-full px-5 py-2.5 border border-[#0b1c30] text-[#0b1c30] font-semibold text-xs uppercase tracking-wide hover:bg-[#eff4ff] shadow-[2px_2px_0px_#0b1c30] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all bg-white rounded-none"
+            className="w-full px-4 py-2 border border-slate-200 text-slate-600 font-semibold text-xs rounded-xl hover:bg-slate-50 transition cursor-pointer flex items-center justify-center gap-1.5"
           >
-            RESET PARAMETERS
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Reset All</span>
           </button>
         </div>
       </div>

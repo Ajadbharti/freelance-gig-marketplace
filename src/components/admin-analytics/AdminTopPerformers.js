@@ -103,11 +103,18 @@ export default function AdminTopPerformers({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {TOP_FREELANCERS_DATA.map((fl, idx) => (
-                <tr
-                  key={fl.id}
-                  className="hover:bg-slate-50/70 transition-colors group"
-                >
+              {TOP_FREELANCERS_DATA.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-12 text-center text-slate-400">
+                    No specialists ranked yet. Top freelancers will be featured here as client orders are delivered.
+                  </td>
+                </tr>
+              ) : (
+                TOP_FREELANCERS_DATA.map((fl, idx) => (
+                  <tr
+                    key={fl.id}
+                    className="hover:bg-slate-50/70 transition-colors group"
+                  >
                   <td className="py-3.5 pl-1">
                     <div className="flex items-center gap-3">
                       <div className="relative w-10 h-10 rounded-full overflow-hidden shrink-0 border border-slate-200">
@@ -183,7 +190,8 @@ export default function AdminTopPerformers({
                     </button>
                   </td>
                 </tr>
-              ))}
+              ))
+              )}
             </tbody>
           </table>
         </div>
@@ -204,11 +212,18 @@ export default function AdminTopPerformers({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {TOP_GIGS_DATA.map((gig, idx) => (
-                <tr
-                  key={gig.id}
-                  className="hover:bg-slate-50/70 transition-colors group"
-                >
+              {TOP_GIGS_DATA.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-12 text-center text-slate-400">
+                    No gigs ranked yet. High-converting services will appear here once orders are placed.
+                  </td>
+                </tr>
+              ) : (
+                TOP_GIGS_DATA.map((gig, idx) => (
+                  <tr
+                    key={gig.id}
+                    className="hover:bg-slate-50/70 transition-colors group"
+                  >
                   <td className="py-3.5 pl-1 max-w-xs">
                     <div className="flex items-center gap-3">
                       <div className="relative w-12 h-10 rounded-xl overflow-hidden shrink-0 border border-slate-200 shadow-2xs">
@@ -282,7 +297,8 @@ export default function AdminTopPerformers({
                     </span>
                   </td>
                 </tr>
-              ))}
+              ))
+              )}
             </tbody>
           </table>
         </div>

@@ -4,10 +4,10 @@ import { CheckCircle2, Clock, CreditCard, ShoppingBag, TrendingUp } from "lucide
 
 export default function ClientStatsCards({
   stats = {
-    totalOrders: 18,
-    activeOrders: 4,
-    completedOrders: 12,
-    totalSpending: 3450,
+    totalOrders: 0,
+    activeOrders: 0,
+    completedOrders: 0,
+    totalSpending: 0,
   },
 }) {
   const cards = [

@@ -25,8 +25,13 @@ export default function FreelancerRecentReviews({ reviews = [] }) {
 
       {/* Reviews List */}
       <div className="divide-y divide-slate-100 space-y-1">
-        {reviews.map((rev) => (
-          <div key={rev.id} className="py-3 space-y-2">
+        {reviews.length === 0 ? (
+          <div className="py-8 text-center text-slate-400 text-xs">
+            No client reviews yet. Reviews will appear here after orders are completed.
+          </div>
+        ) : (
+          reviews.map((rev) => (
+            <div key={rev.id} className="py-3 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
                 <img
@@ -68,7 +73,8 @@ export default function FreelancerRecentReviews({ reviews = [] }) {
               <span className="shrink-0">{rev.date}</span>
             </div>
           </div>
-        ))}
+        ))
+        )}
       </div>
     </div>
   );

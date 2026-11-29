@@ -12,13 +12,13 @@ import {
   Users,
 } from "lucide-react";
 
-export default function AdminFreelancersStats({ stats }) {
+export default function AdminFreelancersStats({ stats = {} }) {
   const cards = [
     {
       id: "total",
       label: "Total Freelancers",
-      value: stats.totalFreelancers.toLocaleString(),
-      subtext: stats.growthPercentage,
+      value: (stats.totalFreelancers || 0).toLocaleString(),
+      subtext: stats.growthPercentage || "0%",
       isPositive: true,
       icon: Users,
       badgeText: "Platform Pool",
@@ -28,8 +28,8 @@ export default function AdminFreelancersStats({ stats }) {
     {
       id: "active",
       label: "Active Freelancers",
-      value: stats.activeFreelancers.toLocaleString(),
-      subtext: `${stats.activePercentage}% of total network`,
+      value: (stats.activeFreelancers || 0).toLocaleString(),
+      subtext: `${stats.activePercentage || 0}% of total network`,
       isPositive: true,
       icon: UserCheck,
       badgeText: "Accepting Orders",
@@ -39,7 +39,7 @@ export default function AdminFreelancersStats({ stats }) {
     {
       id: "suspended",
       label: "Suspended Freelancers",
-      value: stats.suspendedFreelancers.toLocaleString(),
+      value: (stats.suspendedFreelancers || 0).toLocaleString(),
       subtext: "Violations & mediation",
       isPositive: false,
       icon: AlertTriangle,
@@ -50,7 +50,7 @@ export default function AdminFreelancersStats({ stats }) {
     {
       id: "verification",
       label: "Pending Verification",
-      value: stats.pendingVerification.toLocaleString(),
+      value: (stats.pendingVerification || 0).toLocaleString(),
       subtext: "Awaiting KYC / Skills audit",
       isPositive: null,
       icon: Clock,

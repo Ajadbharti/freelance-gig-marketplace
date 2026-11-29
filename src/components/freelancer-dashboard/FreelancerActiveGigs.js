@@ -27,8 +27,22 @@ export default function FreelancerActiveGigs({ gigs = [] }) {
       </div>
 
       {/* Gigs Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {gigs.map((gig) => (
+      {gigs.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-3">
+          <ShoppingBag className="mx-auto w-8 h-8 text-slate-300" />
+          <p className="text-sm font-semibold text-slate-700">No gigs created yet.</p>
+          <p className="text-xs text-slate-400">Create your first service listing to start offering freelance packages.</p>
+          <Link
+            href="/freelancer/gigs/new"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700 transition"
+          >
+            <PlusCircle className="w-3.5 h-3.5" />
+            <span>Create Your First Gig</span>
+          </Link>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {gigs.map((gig) => (
           <div
             key={gig.id}
             className="rounded-2xl border border-slate-200/80 bg-white overflow-hidden shadow-2xs hover:border-violet-300 hover:shadow-md transition-all flex flex-col justify-between"
@@ -108,6 +122,7 @@ export default function FreelancerActiveGigs({ gigs = [] }) {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 }

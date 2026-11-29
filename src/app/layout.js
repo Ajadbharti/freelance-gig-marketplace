@@ -5,16 +5,16 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 
 export const metadata = {
-  title: "GigCraft Bharat | Technical Marketplace & Milestone Escrow Protocol",
+  title: "GigMarket | Freelance Gig Marketplace & Escrow Platform",
   description:
-    "Contract India's top-tier software engineers, system architects, and UI/UX designers under deterministic cryptographic escrow milestones.",
+    "Contract verified software engineers, system architects, and creative designers under secure simulated milestone escrow.",
 };
 
 function NavFallback() {
   return (
-    <header className="h-16 border-b border-[#e5e7eb] bg-white">
-      <div className="mx-auto flex h-full max-w-7xl items-center px-4 font-headline text-xl font-bold uppercase tracking-tight text-[#005d42]">
-        GIGCRAFT
+    <header className="h-16 border-b border-slate-200 bg-white">
+      <div className="mx-auto flex h-full max-w-7xl items-center px-4 font-headline text-xl font-bold tracking-tight text-slate-900">
+        Gig<span className="text-violet-600">Market</span>
       </div>
     </header>
   );
@@ -35,7 +35,7 @@ export default function RootLayout({ children }) {
           rel="stylesheet"
         />
       </head>
-      <body className="flex min-h-screen flex-col bg-[#f8f9ff] text-[#0b1c30] font-sans antialiased selection:bg-[#005d42] selection:text-white">
+      <body className="flex min-h-screen flex-col bg-slate-50 text-slate-900 font-sans antialiased selection:bg-violet-500/20 selection:text-violet-900">
         <Providers>
           <Suspense fallback={<NavFallback />}>
             <Navbar />

@@ -62,18 +62,7 @@ function getClientFallback(endpoint, options = {}) {
     },
   ]);
 
-  let reports = getLocalItem("gigcraft_admin:reports", [
-    {
-      id: "rep-001",
-      reporterEmail: "audit@gigcraft.io",
-      targetType: "gig",
-      targetId: "audit-check-01",
-      reason: "Quarterly contract escrow verification review",
-      status: "investigating",
-      notes: "Telemetry monitoring active",
-      createdAt: new Date().toISOString(),
-    },
-  ]);
+  let reports = getLocalItem("gigcraft_admin:reports", []);
 
   // Ensure single Super Admin is always first in users list
   const users = [

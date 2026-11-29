@@ -11,13 +11,13 @@ import {
   Users,
 } from "lucide-react";
 
-export default function AdminClientsStats({ stats }) {
+export default function AdminClientsStats({ stats = {} }) {
   const cards = [
     {
       id: "total",
       label: "Total Clients",
-      value: stats.totalClients.toLocaleString(),
-      subtext: stats.growthPercentage,
+      value: (stats.totalClients || 0).toLocaleString(),
+      subtext: stats.growthPercentage || "0%",
       isPositive: true,
       icon: Users,
       badgeText: "Buyer Network",
@@ -27,8 +27,8 @@ export default function AdminClientsStats({ stats }) {
     {
       id: "active",
       label: "Active Clients",
-      value: stats.activeClients.toLocaleString(),
-      subtext: `${stats.activePercentage}% active hiring rate`,
+      value: (stats.activeClients || 0).toLocaleString(),
+      subtext: `${stats.activePercentage || 0}% active hiring rate`,
       isPositive: true,
       icon: UserCheck,
       badgeText: "Order Placing",
@@ -38,7 +38,7 @@ export default function AdminClientsStats({ stats }) {
     {
       id: "suspended",
       label: "Suspended Clients",
-      value: stats.suspendedClients.toLocaleString(),
+      value: (stats.suspendedClients || 0).toLocaleString(),
       subtext: "Dispute mediation & review",
       isPositive: false,
       icon: AlertTriangle,
@@ -49,7 +49,7 @@ export default function AdminClientsStats({ stats }) {
     {
       id: "blocked",
       label: "Blocked Clients",
-      value: stats.blockedClients.toLocaleString(),
+      value: (stats.blockedClients || 0).toLocaleString(),
       subtext: "Terms / Chargeback fraud",
       isPositive: false,
       icon: UserX,

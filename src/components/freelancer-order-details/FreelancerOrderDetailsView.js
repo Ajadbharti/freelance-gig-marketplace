@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import FreelancerDashboardSidebar from "@/components/freelancer-dashboard/FreelancerDashboardSidebar";
 import FreelancerDashboardHeader from "@/components/freelancer-dashboard/FreelancerDashboardHeader";
 import OrderHeaderBar from "./OrderHeaderBar";
@@ -22,9 +23,12 @@ export default function FreelancerOrderDetailsView({ initialOrderId }) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   // Order State
-  const [order, setOrder] = useState({
-    ...MOCK_ORDER_DETAIL,
-    id: initialOrderId || MOCK_ORDER_DETAIL.id,
+  const [order, setOrder] = useState(() => {
+    if (!MOCK_ORDER_DETAIL) return null;
+    return {
+      ...MOCK_ORDER_DETAIL,
+      id: initialOrderId || MOCK_ORDER_DETAIL.id,
+    };
   });
 
   // Progress update handler
@@ -114,6 +118,35 @@ export default function FreelancerOrderDetailsView({ initialOrderId }) {
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
+  }
+
+  if (!order) {
+    return (
+      <div className="min-h-screen bg-slate-50/60 text-slate-900 flex selection:bg-violet-500/20 selection:text-violet-900">
+        <FreelancerDashboardSidebar
+          activeNav="orders"
+          mobileOpen={mobileSidebarOpen}
+          onCloseMobile={() => setMobileSidebarOpen(false)}
+        />
+        <div className="flex-1 lg:pl-72 flex flex-col min-w-0">
+          <FreelancerDashboardHeader onOpenMobile={() => setMobileSidebarOpen(true)} />
+          <main className="flex-1 p-8 max-w-md mx-auto w-full flex flex-col items-center justify-center text-center">
+            <div className="p-8 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-4">
+              <h3 className="text-lg font-bold text-slate-900">Order Not Found</h3>
+              <p className="text-sm text-slate-500">
+                Order "{initialOrderId}" was not found or has been completed.
+              </p>
+              <Link
+                href="/freelancer/orders"
+                className="inline-flex px-4 py-2.5 bg-violet-600 text-white rounded-xl text-xs font-semibold hover:bg-violet-700 transition"
+              >
+                Back to Orders
+              </Link>
+            </div>
+          </main>
+        </div>
+      </div>
+    );
   }
 
   return (

@@ -43,7 +43,14 @@ export default function FreelancerRecentOrders({ orders = [] }) {
           </thead>
 
           <tbody className="divide-y divide-slate-100">
-            {orders.map((order) => (
+            {orders.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="py-12 text-center text-slate-400 text-xs">
+                  No active orders yet. Orders from clients will appear here.
+                </td>
+              </tr>
+            ) : (
+              orders.map((order) => (
               <tr key={order.id} className="hover:bg-slate-50/60 transition-colors">
                 {/* Order ID */}
                 <td className="py-4 pl-6 pr-3 font-mono font-bold whitespace-nowrap">
@@ -127,7 +134,8 @@ export default function FreelancerRecentOrders({ orders = [] }) {
                   </Link>
                 </td>
               </tr>
-            ))}
+            ))
+            )}
           </tbody>
         </table>
       </div>

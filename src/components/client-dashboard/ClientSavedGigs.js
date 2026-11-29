@@ -5,50 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Heart, Star, Trash2 } from "lucide-react";
 import { useToast } from "@/components/ui/ToastProvider";
 
-const INITIAL_SAVED_GIGS = [
-  {
-    id: "gig-saved-1",
-    title: "I will design a modern minimalist luxury business logo and brand identity",
-    category: "Logo Design",
-    cover: "https://images.unsplash.com/photo-1626785774573-4b799315345d?auto=format&fit=crop&w=600&q=80",
-    freelancer: {
-      name: "Elena Rostova",
-      avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=120&q=80",
-      level: "Top Rated Pro",
-    },
-    rating: 5.0,
-    reviewsCount: 284,
-    startingPrice: 50,
-  },
-  {
-    id: "gig-saved-2",
-    title: "I will develop a modern full-stack web application with Next.js and Tailwind",
-    category: "Web Development",
-    cover: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=600&q=80",
-    freelancer: {
-      name: "Alex Morgan",
-      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80",
-      level: "Top Rated Pro",
-    },
-    rating: 5.0,
-    reviewsCount: 94,
-    startingPrice: 120,
-  },
-  {
-    id: "gig-saved-3",
-    title: "I will build autonomous AI agents, LLM pipelines and smart vector search",
-    category: "Data & AI",
-    cover: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80",
-    freelancer: {
-      name: "Marcus Vance",
-      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80",
-      level: "AI Specialist",
-    },
-    rating: 4.9,
-    reviewsCount: 92,
-    startingPrice: 140,
-  },
-];
+const INITIAL_SAVED_GIGS = [];
 
 export default function ClientSavedGigs() {
   const { showToast } = useToast();

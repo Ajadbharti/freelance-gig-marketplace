@@ -11,13 +11,13 @@ import {
   XCircle,
 } from "lucide-react";
 
-export default function AdminGigsStats({ stats }) {
+export default function AdminGigsStats({ stats = {} }) {
   const cards = [
     {
       id: "total",
       label: "Total Gigs",
-      value: stats.totalGigs.toLocaleString(),
-      subtext: stats.growthPercentage,
+      value: (stats.totalGigs || 0).toLocaleString(),
+      subtext: stats.growthPercentage || "0%",
       isPositive: true,
       icon: Package,
       badgeText: "Marketplace Catalog",
@@ -27,7 +27,7 @@ export default function AdminGigsStats({ stats }) {
     {
       id: "published",
       label: "Published Gigs",
-      value: stats.publishedGigs.toLocaleString(),
+      value: (stats.publishedGigs || 0).toLocaleString(),
       subtext: "Live & discoverable",
       isPositive: true,
       icon: CheckCircle2,
@@ -38,7 +38,7 @@ export default function AdminGigsStats({ stats }) {
     {
       id: "pending",
       label: "Pending Approval",
-      value: stats.pendingApproval.toLocaleString(),
+      value: (stats.pendingApproval || 0).toLocaleString(),
       subtext: "Awaiting moderator review",
       isPositive: null,
       icon: Clock,
@@ -49,7 +49,7 @@ export default function AdminGigsStats({ stats }) {
     {
       id: "suspended",
       label: "Suspended Gigs",
-      value: stats.suspendedGigs.toLocaleString(),
+      value: (stats.suspendedGigs || 0).toLocaleString(),
       subtext: "Terms / Quality violations",
       isPositive: false,
       icon: AlertTriangle,

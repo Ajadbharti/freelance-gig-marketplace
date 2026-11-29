@@ -9,13 +9,13 @@ import {
   XCircle,
 } from "lucide-react";
 
-export default function AdminOrdersStats({ stats }) {
+export default function AdminOrdersStats({ stats = {} }) {
   const cards = [
     {
       id: "total-orders",
       label: "Total Orders",
-      value: stats.totalOrders.toLocaleString(),
-      subtext: `${stats.growthPercentage || "+18.4% this month"}`,
+      value: (stats.totalOrders || 0).toLocaleString(),
+      subtext: `${stats.growthPercentage || "0%"}`,
       isPositive: true,
       icon: ShoppingBag,
       badgeText: "Marketplace Total",
@@ -25,7 +25,7 @@ export default function AdminOrdersStats({ stats }) {
     {
       id: "active-orders",
       label: "Active Orders",
-      value: stats.activeOrders.toLocaleString(),
+      value: (stats.activeOrders || 0).toLocaleString(),
       subtext: "In progress, delivered & revisions",
       isPositive: true,
       icon: Clock,
@@ -36,7 +36,7 @@ export default function AdminOrdersStats({ stats }) {
     {
       id: "completed-orders",
       label: "Completed Orders",
-      value: stats.completedOrders.toLocaleString(),
+      value: (stats.completedOrders || 0).toLocaleString(),
       subtext: "Delivered & escrow released",
       isPositive: true,
       icon: CheckCircle2,
@@ -47,7 +47,7 @@ export default function AdminOrdersStats({ stats }) {
     {
       id: "cancelled-orders",
       label: "Cancelled Orders",
-      value: stats.cancelledOrders.toLocaleString(),
+      value: (stats.cancelledOrders || 0).toLocaleString(),
       subtext: "Refunded or disputed cases",
       isPositive: false,
       icon: XCircle,

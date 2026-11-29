@@ -8,6 +8,7 @@
     "start": "next start",
     "server": "cd server && npm start",
     "server:dev": "cd server && npm run dev",
+    "clean:db": "node server/scripts/cleanDatabase.js",
     "dev:all": "npm run dev & (cd server && npm start)",
     "lint": "eslint"
   },
