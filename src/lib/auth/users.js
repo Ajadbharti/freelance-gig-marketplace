@@ -187,3 +187,68 @@ export function createOrUpdateGoogleUser({ googleId, name, email, picture, role 
   saveUsers(users);
   return { user: newUser, isNew: true };
 }
+
+/**
+ * Updates profile fields for an existing user and persists to .data/users.json
+ */
+export function updateUserProfile(email, updates = {}) {
+  if (!email) return { ok: false, error: "Email is required" };
+  const cleanEmail = email.trim().toLowerCase();
+  const users = getAllUsers();
+  let index = users.findIndex((u) => u.email?.toLowerCase() === cleanEmail);
+
+  const isSuperAdmin = cleanEmail === SUPER_ADMIN_EMAIL;
+
+  let existing = index >= 0 ? users[index] : null;
+
+  if (!existing) {
+    // UPSERT: Create user entry if it did not exist in users.json yet
+    const cleanName = (updates.name || cleanEmail.split("@")[0] || "User").trim();
+    const initials = cleanName
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase() || "U";
+
+    existing = {
+      id: updates.id || "usr-" + Date.now().toString(36),
+      name: cleanName,
+      email: cleanEmail,
+      role: isSuperAdmin ? "admin" : (updates.role || "client"),
+      status: "active",
+      avatar: updates.avatar || "",
+      initials: initials,
+      createdAt: new Date().toISOString(),
+    };
+    users.push(existing);
+    index = users.length - 1;
+  }
+
+  let newInitials = existing.initials;
+  if (updates.name && updates.name !== existing.name) {
+    newInitials = updates.name
+      .trim()
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase() || "U";
+  }
+
+  const updatedUser = {
+    ...existing,
+    ...updates,
+    id: existing.id,
+    email: existing.email,
+    role: isSuperAdmin ? "admin" : (updates.role || existing.role),
+    initials: newInitials,
+    updatedAt: new Date().toISOString(),
+  };
+
+  users[index] = updatedUser;
+  saveUsers(users);
+
+  return { ok: true, user: updatedUser };
+}
+

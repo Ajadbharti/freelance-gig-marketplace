@@ -25,6 +25,7 @@ app.use(express.urlencoded({ extended: true }));
 
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const gigRoutes = require("./routes/gigRoutes");
 
 // Health Check Endpoint
 app.get("/api/health", (req, res) => {
@@ -38,6 +39,7 @@ app.get("/api/health", (req, res) => {
 // Mount Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/gigs", gigRoutes);
 
 // Fallback 404 Route
 app.use((req, res) => {

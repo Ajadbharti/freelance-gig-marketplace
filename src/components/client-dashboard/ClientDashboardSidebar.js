@@ -45,14 +45,15 @@ export default function ClientDashboardSidebar({
   const { user, logout } = useAuth();
   const { showToast } = useToast();
 
-  const clientName = user?.name || "John Doe";
-  const clientEmail = user?.email || "john.doe@company.io";
+  const clientName = user?.name || "Client";
+  const clientEmail = user?.email || "";
   const initials = clientName
+    .trim()
     .split(" ")
     .map((n) => n[0])
     .join("")
     .slice(0, 2)
-    .toUpperCase() || "JD";
+    .toUpperCase() || "CL";
 
   async function handleLogout() {
     showToast("Signing out...", "info");
@@ -196,12 +197,15 @@ export default function ClientDashboardSidebar({
         {/* Sidebar Footer: Client Profile & Logout */}
         <div className="p-4 border-t border-slate-100 space-y-2">
           <div className="flex items-center gap-3 p-2 rounded-2xl bg-slate-50 border border-slate-200/60">
-            <div className="h-10 w-10 shrink-0 rounded-xl bg-gradient-to-tr from-violet-600 to-indigo-600 text-white font-headline font-bold text-xs flex items-center justify-center shadow-xs">
+            <div
+              suppressHydrationWarning
+              className="h-10 w-10 shrink-0 rounded-xl bg-gradient-to-tr from-violet-600 to-indigo-600 text-white font-headline font-bold text-xs flex items-center justify-center shadow-xs"
+            >
               {initials}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold text-slate-900 truncate">{clientName}</p>
-              <p className="text-[11px] text-slate-500 truncate">{clientEmail}</p>
+              <p suppressHydrationWarning className="text-xs font-bold text-slate-900 truncate">{clientName}</p>
+              <p suppressHydrationWarning className="text-[11px] text-slate-500 truncate">{clientEmail}</p>
             </div>
           </div>
 

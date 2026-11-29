@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 import ClientDashboardSidebar from "@/components/client-dashboard/ClientDashboardSidebar";
 import ClientDashboardHeader from "@/components/client-dashboard/ClientDashboardHeader";
 import AccountSettingsHeader from "./AccountSettingsHeader";
@@ -12,6 +13,7 @@ import PrivacySecuritySection from "./PrivacySecuritySection";
 import DeleteAccountSection from "./DeleteAccountSection";
 
 export default function ClientAccountView() {
+  const { user, updateProfile } = useAuth();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("personal");
 
@@ -50,7 +52,10 @@ export default function ClientAccountView() {
             
             {/* Tab: Personal Information or Profile Photo */}
             {(activeTab === "personal" || activeTab === "photo") && (
-              <PersonalInfoSection />
+              <PersonalInfoSection
+                currentUser={user}
+                onSaveProfile={updateProfile}
+              />
             )}
 
             {/* Tab: Change Password */}

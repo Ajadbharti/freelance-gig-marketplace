@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import SuperAdminSidebar from "@/components/super-admin/SuperAdminSidebar";
 import SuperAdminHeader from "@/components/super-admin/SuperAdminHeader";
 import AdminSettingsHeader from "./AdminSettingsHeader";
@@ -32,6 +32,17 @@ export default function AdminManageSettingsView() {
   const [isDirty, setIsDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
+  // Sync settings with localStorage
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("gigmarket:platform_settings");
+      if (raw) {
+        const saved = JSON.parse(raw);
+        setSettings((prev) => ({ ...prev, ...saved }));
+      }
+    } catch {}
+  }, []);
+
   // Modals State
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
   const [confirmModal, setConfirmModal] = useState({
@@ -60,19 +71,27 @@ export default function AdminManageSettingsView() {
     setIsSaving(true);
     showToast(`Saving ${sectionName} configuration...`, "info");
 
+    try {
+      localStorage.setItem("gigmarket:platform_settings", JSON.stringify(settings));
+    } catch {}
+
     setTimeout(() => {
       setIsSaving(false);
       setIsDirty(false);
       showToast(`${sectionName} saved successfully.`, "success");
-    }, 500);
+    }, 400);
   }
 
   // Handle Reset Section to Default
   function handleResetSection(sectionKey) {
-    setSettings((prev) => ({
-      ...prev,
+    const updated = {
+      ...settings,
       [sectionKey]: { ...DEFAULT_SETTINGS[sectionKey] },
-    }));
+    };
+    setSettings(updated);
+    try {
+      localStorage.setItem("gigmarket:platform_settings", JSON.stringify(updated));
+    } catch {}
     showToast(`Reset ${sectionKey} settings to platform defaults.`, "info");
   }
 
@@ -81,11 +100,15 @@ export default function AdminManageSettingsView() {
     setIsSaving(true);
     showToast("Committing platform configuration across all modules...", "info");
 
+    try {
+      localStorage.setItem("gigmarket:platform_settings", JSON.stringify(settings));
+    } catch {}
+
     setTimeout(() => {
       setIsSaving(false);
       setIsDirty(false);
       showToast("All platform settings updated and synchronized.", "success");
-    }, 600);
+    }, 400);
   }
 
   // Handle Reset All Settings

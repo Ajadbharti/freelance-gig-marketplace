@@ -23,8 +23,10 @@ import GigPreviewFullModal from "./GigPreviewFullModal";
 import SubmissionSuccessView from "./SubmissionSuccessView";
 import { DEFAULT_INITIAL_STATE } from "./createGigData";
 import { useToast } from "@/components/ui/ToastProvider";
+import { useAuth } from "@/context/AuthContext";
 
 export default function CreateGigWizard() {
+  const { user } = useAuth();
   const { showToast } = useToast();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
@@ -145,15 +147,52 @@ export default function CreateGigWizard() {
   }
 
   // Confirm Submit Action
-  function handleFinalSubmit() {
+  async function handleFinalSubmit() {
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      const payload = {
+        title: formData.title,
+        category: formData.category,
+        subcategory: formData.subcategory,
+        serviceType: formData.serviceType,
+        shortDescription: formData.shortDescription,
+        description: formData.detailedDescription || formData.shortDescription,
+        detailedDescription: formData.detailedDescription,
+        price: Number(formData.packages?.basic?.price) || 25,
+        deliveryDays: parseInt(formData.packages?.basic?.deliveryTime, 10) || 3,
+        revisions: parseInt(formData.packages?.basic?.revisions, 10) || 2,
+        packages: formData.packages,
+        tags: formData.searchTags || [],
+        skills: formData.searchTags || [],
+        image: formData.gallery?.coverImage || "",
+        coverImage: formData.gallery?.coverImage || "",
+        freelancerId: user?.id,
+        freelancerName: user?.name,
+        freelancerEmail: user?.email,
+        freelancerAvatar: user?.avatar,
+      };
+
+      const res = await fetch("/api/gigs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to create gig. Please check all required fields.");
+      }
+
       setConfirmModalOpen(false);
       setIsSubmittedSuccess(true);
-      showToast("Gig submitted for admin review!", "success");
+      showToast("Gig submitted successfully for administrator approval!", "success");
       window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 600);
+    } catch (err) {
+      showToast(err.message || "Failed to submit gig.", "error");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   // Reset form to create another

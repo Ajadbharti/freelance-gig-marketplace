@@ -8,14 +8,9 @@ const AuthContext = createContext(null);
 
 function mapSupabaseUser(sbUser, defaultRole = "client") {
   const meta = sbUser?.user_metadata || {};
-  const fullName =
+  let fullName =
     meta.full_name || meta.name || meta.user_name || sbUser?.email?.split("@")[0] || "Google User";
-  const initials = fullName
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase() || "GU";
+  let avatar = meta.avatar_url || meta.picture || "";
 
   let role = defaultRole;
   if (typeof window !== "undefined") {
@@ -23,14 +18,35 @@ function mapSupabaseUser(sbUser, defaultRole = "client") {
     if (savedRole) {
       role = savedRole;
     }
+    // Check if user has saved custom profile edits
+    try {
+      const customRaw =
+        (sbUser?.email ? localStorage.getItem("gigmarket:user_profile_" + sbUser.email) : null) ||
+        localStorage.getItem("gigcraft_in:user");
+      if (customRaw) {
+        const custom = JSON.parse(customRaw);
+        if (custom && (!sbUser?.email || custom.email?.toLowerCase() === sbUser.email?.toLowerCase())) {
+          if (custom.name) fullName = custom.name;
+          if (custom.avatar) avatar = custom.avatar;
+          if (custom.role) role = custom.role;
+        }
+      }
+    } catch {}
   }
+
+  const initials = fullName
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase() || "GU";
 
   return {
     id: sbUser.id,
     name: fullName,
     email: sbUser.email,
     role: meta.role || role || "client",
-    avatar: meta.avatar_url || meta.picture || "",
+    avatar: avatar,
     initials: initials,
     joinedAt: sbUser.created_at || new Date().toISOString(),
     isGoogleUser: true,
@@ -528,6 +544,65 @@ export function AuthProvider({ children }) {
     });
   }, []);
 
+  const updateProfile = useCallback(async (updates) => {
+    const targetEmail = updates.email || user?.email;
+    const payload = { ...updates, email: targetEmail };
+
+    try {
+      const res = await fetch("/api/auth/me", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (data?.ok && data?.user) {
+        const computedInitials =
+          (data.user.name || "U")
+            .trim()
+            .split(" ")
+            .map((n) => n[0])
+            .join("")
+            .slice(0, 2)
+            .toUpperCase() || "U";
+        const completeUser = { ...data.user, initials: computedInitials };
+        setUser(completeUser);
+        try {
+          localStorage.setItem("gigcraft_in:user", JSON.stringify(completeUser));
+          if (completeUser.email) {
+            localStorage.setItem("gigmarket:user_profile_" + completeUser.email, JSON.stringify(completeUser));
+          }
+        } catch {}
+        // Also update Supabase metadata if logged in with Supabase
+        try {
+          const supabase = createClient();
+          await supabase.auth.updateUser({
+            data: {
+              full_name: completeUser.name,
+              name: completeUser.name,
+              avatar_url: completeUser.avatar,
+            },
+          });
+        } catch {}
+        return { ok: true, user: completeUser };
+      }
+    } catch (err) {
+      console.warn("API profile update fallback:", err.message);
+    }
+
+    let updated = null;
+    setUser((prev) => {
+      updated = { ...prev, ...updates };
+      try {
+        localStorage.setItem("gigcraft_in:user", JSON.stringify(updated));
+        if (updated?.email) {
+          localStorage.setItem("gigmarket:user_profile_" + updated.email, JSON.stringify(updated));
+        }
+      } catch {}
+      return updated;
+    });
+    return { ok: true, user: updated };
+  }, [user]);
+
   const value = useMemo(
     () => ({
       user,
@@ -541,6 +616,7 @@ export function AuthProvider({ children }) {
       register,
       logout,
       switchRole,
+      updateProfile,
       setSessionUser,
     }),
     [
@@ -555,6 +631,7 @@ export function AuthProvider({ children }) {
       register,
       logout,
       switchRole,
+      updateProfile,
       setSessionUser,
     ]
   );

@@ -1,12 +1,25 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight, Plus, ShieldCheck, Sparkles } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 export default function ClientWelcomeBanner() {
   const { user } = useAuth();
-  const firstName = user?.name ? user.name.split(" ")[0] : "John";
+  const [mounted, setMounted] = useState(false);
+  const [savedName, setSavedName] = useState(null);
+
+  useEffect(() => {
+    setMounted(true);
+    try {
+      const raw = localStorage.getItem("gigmarket:client_personal_info");
+      if (raw) setSavedName(JSON.parse(raw)?.name);
+    } catch {}
+  }, []);
+
+  const effectiveName = user?.name || (mounted ? savedName : null) || "Client";
+  const firstName = effectiveName.trim().split(" ")[0] || "Client";
 
   return (
     <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-slate-900 via-[#0b1329] to-violet-950 p-6 sm:p-8 lg:p-10 text-white border border-slate-800 shadow-xl">
@@ -29,7 +42,10 @@ export default function ClientWelcomeBanner() {
             <span>Escrow Milestone Protection Active</span>
           </div>
 
-          <h1 className="font-headline text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+          <h1
+            suppressHydrationWarning
+            className="font-headline text-3xl sm:text-4xl font-extrabold tracking-tight text-white"
+          >
             Welcome back, {firstName}!
           </h1>
 

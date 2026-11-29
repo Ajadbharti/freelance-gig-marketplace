@@ -54,18 +54,30 @@ export default function ClientDashboardHeader({ onOpenMobile }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [notifOpen, setNotifOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [savedLocal, setSavedLocal] = useState(null);
 
   const notifRef = useRef(null);
   const userRef = useRef(null);
 
-  const clientName = user?.name || "John Doe";
-  const clientEmail = user?.email || "john.doe@company.io";
+  useEffect(() => {
+    setMounted(true);
+    try {
+      const raw = localStorage.getItem("gigmarket:client_personal_info");
+      if (raw) setSavedLocal(JSON.parse(raw));
+    } catch {}
+  }, []);
+
+  const clientName = user?.name || (mounted ? savedLocal?.name : null) || "Client";
+  const clientEmail = user?.email || (mounted ? savedLocal?.email : null) || "";
+  const avatar = user?.avatar || (mounted ? savedLocal?.avatar : null) || "";
   const initials = clientName
+    .trim()
     .split(" ")
     .map((n) => n[0])
     .join("")
     .slice(0, 2)
-    .toUpperCase() || "JD";
+    .toUpperCase() || "CL";
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -191,11 +203,17 @@ export default function ClientDashboardHeader({ onOpenMobile }) {
             onClick={() => setUserDropdownOpen((prev) => !prev)}
             className="flex items-center gap-2.5 p-1 rounded-2xl hover:bg-slate-100/70 transition cursor-pointer"
           >
-            <div className="h-10 w-10 shrink-0 rounded-xl bg-gradient-to-tr from-violet-600 to-indigo-600 text-white font-headline font-bold text-xs flex items-center justify-center shadow-xs">
+            <div
+              suppressHydrationWarning
+              className="h-10 w-10 shrink-0 rounded-xl bg-gradient-to-tr from-violet-600 to-indigo-600 text-white font-headline font-bold text-xs flex items-center justify-center shadow-xs"
+            >
               {initials}
             </div>
             <div className="hidden md:block text-left">
-              <span className="block text-xs font-bold text-slate-900 leading-tight">
+              <span
+                suppressHydrationWarning
+                className="block text-xs font-bold text-slate-900 leading-tight"
+              >
                 {clientName}
               </span>
               <span className="text-[11px] text-slate-400 font-medium leading-tight">
@@ -209,8 +227,8 @@ export default function ClientDashboardHeader({ onOpenMobile }) {
           {userDropdownOpen && (
             <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white p-2 shadow-2xl border border-slate-200/90 space-y-1 animate-in fade-in zoom-in-95 duration-150">
               <div className="px-3 py-2 border-b border-slate-100">
-                <p className="text-xs font-bold text-slate-900">{clientName}</p>
-                <p className="text-[11px] text-slate-400 truncate">{clientEmail}</p>
+                <p suppressHydrationWarning className="text-xs font-bold text-slate-900">{clientName}</p>
+                <p suppressHydrationWarning className="text-[11px] text-slate-400 truncate">{clientEmail}</p>
               </div>
 
               <Link

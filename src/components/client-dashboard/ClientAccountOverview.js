@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { CheckCircle2, CreditCard, ShieldCheck, User, Wallet, ArrowUpRight } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -8,15 +9,27 @@ import { useToast } from "@/components/ui/ToastProvider";
 export default function ClientAccountOverview() {
   const { user } = useAuth();
   const { showToast } = useToast();
+  const [mounted, setMounted] = useState(false);
+  const [savedLocal, setSavedLocal] = useState(null);
 
-  const clientName = user?.name || "John Doe";
-  const clientEmail = user?.email || "john.doe@company.io";
+  useEffect(() => {
+    setMounted(true);
+    try {
+      const raw = localStorage.getItem("gigmarket:client_personal_info");
+      if (raw) setSavedLocal(JSON.parse(raw));
+    } catch {}
+  }, []);
+
+  const clientName = user?.name || (mounted ? savedLocal?.name : null) || "Client";
+  const clientEmail = user?.email || (mounted ? savedLocal?.email : null) || "";
+  const avatar = user?.avatar || (mounted ? savedLocal?.avatar : null) || "";
   const initials = clientName
+    .trim()
     .split(" ")
     .map((n) => n[0])
     .join("")
     .slice(0, 2)
-    .toUpperCase() || "JD";
+    .toUpperCase() || "CL";
 
   function handleDeposit() {
     showToast("Opening escrow deposit checkout modal...", "info");
@@ -27,14 +40,33 @@ export default function ClientAccountOverview() {
       {/* Profile Header */}
       <div className="flex items-center justify-between pb-5 border-b border-slate-100">
         <div className="flex items-center gap-3.5">
-          <div className="h-14 w-14 rounded-2xl bg-gradient-to-tr from-violet-600 to-indigo-600 text-white font-headline text-xl font-bold flex items-center justify-center shadow-md">
-            {initials}
-          </div>
+          {avatar ? (
+            <img
+              src={avatar}
+              alt={clientName}
+              className="h-14 w-14 rounded-2xl object-cover border border-slate-200 shadow-md"
+            />
+          ) : (
+            <div
+              suppressHydrationWarning
+              className="h-14 w-14 rounded-2xl bg-gradient-to-tr from-violet-600 to-indigo-600 text-white font-headline text-xl font-bold flex items-center justify-center shadow-md"
+            >
+              {initials}
+            </div>
+          )}
           <div>
-            <h3 className="font-headline text-lg font-bold text-slate-900">
+            <h3
+              suppressHydrationWarning
+              className="font-headline text-lg font-bold text-slate-900"
+            >
               {clientName}
             </h3>
-            <p className="text-xs text-slate-500">{clientEmail}</p>
+            <p
+              suppressHydrationWarning
+              className="text-xs text-slate-500"
+            >
+              {clientEmail}
+            </p>
             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 mt-0.5">
               <CheckCircle2 className="w-3 h-3" /> Verified Client Account
             </span>

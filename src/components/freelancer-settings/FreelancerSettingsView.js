@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useAuth } from "@/context/AuthContext";
 import FreelancerDashboardSidebar from "@/components/freelancer-dashboard/FreelancerDashboardSidebar";
 import FreelancerDashboardHeader from "@/components/freelancer-dashboard/FreelancerDashboardHeader";
 import SettingsNav from "./SettingsNav";
@@ -17,6 +18,7 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { Sparkles } from "lucide-react";
 
 export default function FreelancerSettingsView() {
+  const { user, updateProfile } = useAuth();
   const { showToast } = useToast();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
@@ -26,39 +28,105 @@ export default function FreelancerSettingsView() {
   // State models
   const [settingsData, setSettingsData] = useState(INITIAL_SETTINGS_DATA);
 
-  function handleSavePublicProfile(updated) {
+  // Sync settingsData with saved localStorage or user from AuthContext
+  useEffect(() => {
+    let saved = null;
+    try {
+      const raw = localStorage.getItem("gigmarket:freelancer_settings");
+      if (raw) saved = JSON.parse(raw);
+    } catch {}
+
     setSettingsData((prev) => ({
       ...prev,
-      publicProfile: { ...prev.publicProfile, ...updated },
+      ...saved,
+      publicProfile: {
+        ...prev.publicProfile,
+        ...saved?.publicProfile,
+        name: user?.name || saved?.publicProfile?.name || prev.publicProfile.name,
+        avatar: user?.avatar || saved?.publicProfile?.avatar || prev.publicProfile.avatar,
+        title: user?.title || saved?.publicProfile?.title || prev.publicProfile.title,
+        bio: user?.bio || saved?.publicProfile?.bio || prev.publicProfile.bio,
+      },
+      personalInfo: {
+        ...prev.personalInfo,
+        ...saved?.personalInfo,
+        email: user?.email || saved?.personalInfo?.email || prev.personalInfo.email,
+      },
     }));
+  }, [user]);
+
+  function persistSettings(newSettings) {
+    setSettingsData(newSettings);
+    try {
+      localStorage.setItem("gigmarket:freelancer_settings", JSON.stringify(newSettings));
+    } catch {}
   }
 
-  function handleSavePersonalInfo(updated) {
-    setSettingsData((prev) => ({
-      ...prev,
-      personalInfo: { ...prev.personalInfo, ...updated },
-    }));
+  async function handleSavePublicProfile(updated) {
+    const newSettings = {
+      ...settingsData,
+      publicProfile: { ...settingsData.publicProfile, ...updated },
+    };
+    persistSettings(newSettings);
+    if (updateProfile) {
+      await updateProfile({
+        name: updated.name,
+        title: updated.title,
+        bio: updated.bio,
+        avatar: updated.avatar,
+        hourlyRate: updated.hourlyRate,
+        location: updated.location,
+      });
+    }
+    showToast("Public profile saved successfully!", "success");
+  }
+
+  async function handleSavePersonalInfo(updated) {
+    const newSettings = {
+      ...settingsData,
+      personalInfo: { ...settingsData.personalInfo, ...updated },
+    };
+    persistSettings(newSettings);
+    if (updateProfile) {
+      await updateProfile({
+        phone: updated.phone,
+        country: updated.country,
+        city: updated.city,
+      });
+    }
+    showToast("Personal contact details saved successfully!", "success");
   }
 
   function handleSaveProfessional(updated) {
-    setSettingsData((prev) => ({
-      ...prev,
-      professionalDetails: { ...prev.professionalDetails, ...updated },
-    }));
+    const newSettings = {
+      ...settingsData,
+      professionalDetails: { ...settingsData.professionalDetails, ...updated },
+    };
+    persistSettings(newSettings);
+    showToast("Professional details saved successfully!", "success");
   }
 
-  function handleSaveSkills(updated) {
-    setSettingsData((prev) => ({
-      ...prev,
-      skillsAndLanguages: { ...prev.skillsAndLanguages, ...updated },
-    }));
+  async function handleSaveSkills(updated) {
+    const newSettings = {
+      ...settingsData,
+      skillsAndLanguages: { ...settingsData.skillsAndLanguages, ...updated },
+    };
+    persistSettings(newSettings);
+    if (updateProfile && updated.skills) {
+      await updateProfile({
+        skills: updated.skills,
+      });
+    }
+    showToast("Skills and languages updated successfully!", "success");
   }
 
   function handleSaveNotifications(updated) {
-    setSettingsData((prev) => ({
-      ...prev,
-      notifications: { ...prev.notifications, ...updated },
-    }));
+    const newSettings = {
+      ...settingsData,
+      notifications: { ...settingsData.notifications, ...updated },
+    };
+    persistSettings(newSettings);
+    showToast("Notification preferences updated!", "success");
   }
 
   return (

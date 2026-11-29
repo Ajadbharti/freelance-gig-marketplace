@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   Camera,
   Check,
@@ -27,6 +27,18 @@ export default function PublicProfileSection({ initialData, onSave }) {
   const [hourlyRate, setHourlyRate] = useState(initialData.hourlyRate || 85);
   const [profileSlug, setProfileSlug] = useState(initialData.profileSlug || "alex-morgan");
 
+  // Keep fields synchronized when user/initialData loads asynchronously
+  useEffect(() => {
+    if (initialData) {
+      if (initialData.name) setName(initialData.name);
+      if (initialData.title) setTitle(initialData.title);
+      if (initialData.location) setLocation(initialData.location);
+      if (initialData.bio) setBio(initialData.bio);
+      if (initialData.avatar) setAvatar(initialData.avatar);
+      if (initialData.hourlyRate) setHourlyRate(initialData.hourlyRate);
+    }
+  }, [initialData?.name, initialData?.title, initialData?.avatar, initialData?.bio]);
+
   const availabilityOptions = [
     { id: "Available Now", label: "Available Now", dot: "bg-emerald-500", desc: "Taking on new client projects" },
     { id: "Part-Time", label: "Part-Time", dot: "bg-blue-500", desc: "Limited weekly availability (10-20 hrs)" },
@@ -37,9 +49,18 @@ export default function PublicProfileSection({ initialData, onSave }) {
   function handlePhotoUpload(e) {
     const file = e.target.files?.[0];
     if (file) {
-      const newUrl = URL.createObjectURL(file);
-      setAvatar(newUrl);
-      showToast("Profile photo updated!", "success");
+      if (file.size > 5 * 1024 * 1024) {
+        showToast("Photo must be less than 5MB", "error");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        if (event.target?.result) {
+          setAvatar(event.target.result);
+          showToast("Profile photo selected! Click 'Save Changes' to apply.", "info");
+        }
+      };
+      reader.readAsDataURL(file);
     }
   }
 

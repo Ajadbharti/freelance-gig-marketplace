@@ -43,8 +43,19 @@ export default function FreelancerDashboardSidebar({
   mobileOpen = false,
   onCloseMobile,
 }) {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
   const { showToast } = useToast();
+
+  const displayName = user?.name || FREELANCER_PROFILE.name;
+  const displayAvatar = user?.avatar || FREELANCER_PROFILE.avatar;
+  const displayLevel = user?.isVerified ? "Verified Specialist" : FREELANCER_PROFILE.level;
+  const initials = displayName
+    .trim()
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase() || "SP";
 
   async function handleLogout() {
     showToast("Signing out of Freelancer Portal...", "info");
@@ -192,17 +203,23 @@ export default function FreelancerDashboardSidebar({
         {/* Sidebar Footer: Specialist Profile & Logout */}
         <div className="p-4 border-t border-slate-100 space-y-2">
           <div className="flex items-center gap-3 p-2 rounded-2xl bg-slate-50 border border-slate-200/60">
-            <img
-              src={FREELANCER_PROFILE.avatar}
-              alt={FREELANCER_PROFILE.name}
-              className="h-10 w-10 shrink-0 rounded-xl object-cover border border-slate-200"
-            />
+            {displayAvatar ? (
+              <img
+                src={displayAvatar}
+                alt={displayName}
+                className="h-10 w-10 shrink-0 rounded-xl object-cover border border-slate-200"
+              />
+            ) : (
+              <div className="h-10 w-10 shrink-0 rounded-xl bg-gradient-to-tr from-violet-600 to-indigo-600 text-white font-headline text-xs font-bold flex items-center justify-center">
+                {initials}
+              </div>
+            )}
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold text-slate-900 truncate">
-                {FREELANCER_PROFILE.name}
+                {displayName}
               </p>
               <p className="text-[10px] text-emerald-600 font-bold truncate">
-                {FREELANCER_PROFILE.level}
+                {displayLevel}
               </p>
             </div>
           </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useAuth } from "@/context/AuthContext";
 import FreelancerDashboardSidebar from "./FreelancerDashboardSidebar";
 import FreelancerDashboardHeader from "./FreelancerDashboardHeader";
 import FreelancerWelcomeBanner from "./FreelancerWelcomeBanner";
@@ -21,7 +22,41 @@ import {
 } from "./freelancerData";
 
 export default function FreelancerDashboardView() {
+  const { user } = useAuth();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [gigs, setGigs] = useState(FREELANCER_ACTIVE_GIGS);
+
+  // Load real gigs from API
+  useEffect(() => {
+    async function loadGigs() {
+      try {
+        const res = await fetch("/api/gigs/me");
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.gigs && Array.isArray(data.gigs)) {
+            setGigs(data.gigs);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load freelancer dashboard gigs:", err);
+      }
+    }
+    loadGigs();
+  }, []);
+
+  // Compute live statistics
+  const dynamicStats = FREELANCER_STATS.map((st) => {
+    if (st.id === "total-gigs") {
+      return { ...st, value: String(gigs.length), comparison: `${gigs.length} services` };
+    }
+    if (st.id === "active-gigs") {
+      const activeCount = gigs.filter((g) => g.status === "approved" || g.status === "published").length;
+      return { ...st, value: String(activeCount), comparison: activeCount > 0 ? `${activeCount} published` : "Awaiting approval" };
+    }
+    return st;
+  });
+
+  const firstName = user?.name ? user.name.trim().split(" ")[0] : "Specialist";
 
   return (
     <div className="min-h-screen bg-slate-50/60 text-slate-900 flex selection:bg-violet-500/20 selection:text-violet-900">
@@ -46,12 +81,12 @@ export default function FreelancerDashboardView() {
           
           {/* 3. Welcome Section */}
           <FreelancerWelcomeBanner
-            name={FREELANCER_PROFILE.name.split(" ")[0]}
-            badge={FREELANCER_PROFILE.level}
+            name={firstName}
+            badge={user?.isVerified ? "Verified Specialist" : "Independent Specialist"}
           />
 
           {/* 4. Statistics Cards (6 Cards) */}
-          <FreelancerStatsCards stats={FREELANCER_STATS} />
+          <FreelancerStatsCards stats={dynamicStats} />
 
           {/* Two-Column Responsive Layout */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -71,7 +106,7 @@ export default function FreelancerDashboardView() {
 
               {/* 7. My Active Gigs */}
               <div id="my-gigs">
-                <FreelancerActiveGigs gigs={FREELANCER_ACTIVE_GIGS} />
+                <FreelancerActiveGigs gigs={gigs} />
               </div>
 
             </div>

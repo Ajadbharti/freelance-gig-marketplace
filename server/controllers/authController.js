@@ -117,6 +117,44 @@ exports.getMe = async (req, res) => {
   }
 };
 
+// @desc    Update current logged in user profile
+// @route   PUT /api/auth/me
+exports.updateMe = async (req, res) => {
+  try {
+    const { name, title, bio, hourlyRate, avatar, phone, city, country } = req.body;
+    const updates = {};
+
+    if (name && typeof name === "string" && name.trim()) {
+      updates.name = name.trim();
+    }
+    if (title !== undefined) updates.title = String(title).trim();
+    if (bio !== undefined) updates.bio = String(bio).trim();
+    if (hourlyRate !== undefined) updates.hourlyRate = Number(hourlyRate) || 0;
+    if (avatar !== undefined) updates.avatar = String(avatar).trim();
+    if (phone !== undefined) updates.phone = String(phone).trim();
+    if (city !== undefined) updates.city = String(city).trim();
+    if (country !== undefined) updates.country = String(country).trim();
+
+    const updatedUser = await User.findByIdAndUpdate(
+      req.user.id,
+      { $set: updates },
+      { new: true, runValidators: true }
+    ).select("-password");
+
+    if (!updatedUser) {
+      return res.status(404).json({ error: "User not found." });
+    }
+
+    res.status(200).json({
+      success: true,
+      user: updatedUser,
+      message: "Profile updated successfully.",
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message || "Failed to update profile." });
+  }
+};
+
 // @desc    Log out user / clear cookie
 // @route   POST /api/auth/logout
 exports.logout = (req, res) => {

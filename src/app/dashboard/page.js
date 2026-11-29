@@ -1,10 +1,10 @@
-import ClientDashboard from "@/components/dashboard/ClientDashboard";
+import ClientDashboardView from "@/components/client-dashboard/ClientDashboardView";
 
 export const metadata = {
-  title: "Client dashboard | GigCraft",
+  title: "Dashboard | GigMarket",
   description: "Your contracts, escrow and activity at a glance.",
 };
 
 export default function DashboardPage() {
-  return <ClientDashboard />;
+  return <ClientDashboardView />;
 }

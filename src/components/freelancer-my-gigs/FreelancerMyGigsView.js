@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { PlusCircle, ArrowRight, Sparkles } from "lucide-react";
 import FreelancerDashboardSidebar from "@/components/freelancer-dashboard/FreelancerDashboardSidebar";
@@ -22,6 +22,45 @@ export default function FreelancerMyGigsView() {
 
   // Gigs State
   const [gigs, setGigs] = useState(INITIAL_GIGS);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Fetch real gigs from API
+  useEffect(() => {
+    async function loadGigs() {
+      try {
+        const res = await fetch("/api/gigs/me");
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.gigs && Array.isArray(data.gigs)) {
+            const normalized = data.gigs.map((g) => ({
+              ...g,
+              id: g._id || g.id,
+              title: g.title,
+              category: g.category || "Web Development",
+              status:
+                g.status === "pending"
+                  ? "Pending Approval"
+                  : g.status.charAt(0).toUpperCase() + g.status.slice(1),
+              ordersCount: g.ordersCount || 0,
+              rating: g.rating || 0,
+              reviewsCount: g.reviewsCount || 0,
+              startingPrice: g.price || g.startingPrice || 25,
+              impressions: g.impressions || 0,
+              clicks: g.clicks || 0,
+              conversions: g.conversions || 0,
+              coverImage: g.image || g.coverImage || "",
+            }));
+            setGigs(normalized);
+          }
+        }
+      } catch (err) {
+        console.error("Error loading freelancer gigs:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    loadGigs();
+  }, []);
 
   // Filters State
   const [searchQuery, setSearchQuery] = useState("");

@@ -21,8 +21,20 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { FREELANCER_PROFILE } from "./freelancerData";
 
 export default function FreelancerDashboardHeader({ onOpenMobile }) {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
   const { showToast } = useToast();
+
+  const displayName = user?.name || FREELANCER_PROFILE.name;
+  const displayEmail = user?.email || FREELANCER_PROFILE.email;
+  const displayAvatar = user?.avatar || FREELANCER_PROFILE.avatar;
+  const displayLevel = user?.isVerified ? "Verified Specialist" : FREELANCER_PROFILE.level;
+  const initials = displayName
+    .trim()
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase() || "SP";
 
   const [searchQuery, setSearchQuery] = useState("");
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
@@ -160,20 +172,26 @@ export default function FreelancerDashboardHeader({ onOpenMobile }) {
             className="flex items-center gap-2 p-1.5 sm:px-3 sm:py-2 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer shadow-2xs"
           >
             <div className="relative">
-              <img
-                src={FREELANCER_PROFILE.avatar}
-                alt={FREELANCER_PROFILE.name}
-                className="h-8 w-8 rounded-xl object-cover border border-slate-200"
-              />
+              {displayAvatar ? (
+                <img
+                  src={displayAvatar}
+                  alt={displayName}
+                  className="h-8 w-8 rounded-xl object-cover border border-slate-200"
+                />
+              ) : (
+                <div className="h-8 w-8 rounded-xl bg-gradient-to-tr from-violet-600 to-indigo-600 text-white font-headline text-xs font-bold flex items-center justify-center">
+                  {initials}
+                </div>
+              )}
               <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
             </div>
 
             <div className="hidden sm:block text-left min-w-0 pr-1">
               <p className="text-xs font-bold text-slate-900 leading-none truncate">
-                {FREELANCER_PROFILE.name}
+                {displayName}
               </p>
               <span className="text-[10px] text-emerald-600 font-mono font-bold leading-none block mt-1">
-                {FREELANCER_PROFILE.level}
+                {displayLevel}
               </span>
             </div>
 
@@ -184,10 +202,10 @@ export default function FreelancerDashboardHeader({ onOpenMobile }) {
             <div className="absolute right-0 mt-2 w-60 rounded-3xl bg-white border border-slate-200 shadow-2xl p-2 space-y-1 z-50 animate-in fade-in duration-150">
               <div className="p-3 border-b border-slate-100">
                 <p className="font-headline text-xs font-bold text-slate-900">
-                  {FREELANCER_PROFILE.name}
+                  {displayName}
                 </p>
                 <p className="text-[11px] text-slate-400 truncate">
-                  {FREELANCER_PROFILE.email}
+                  {displayEmail}
                 </p>
               </div>
 

@@ -1,57 +1,140 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Camera, CheckCircle2, RotateCcw, Save, Trash2, Upload, User } from "lucide-react";
 import { useToast } from "@/components/ui/ToastProvider";
 
 export default function PersonalInfoSection({
-  initialUser = {
-    name: "John Doe",
-    email: "john.doe@northstarlabs.io",
-    phone: "+1 (555) 234-5678",
-    country: "United States",
-    city: "San Francisco, CA",
-    bio: "VP of Product at Northstar Labs. Hiring top frontend engineers and brand visual designers for our next-generation SaaS product rollout.",
-    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=240&q=80",
-  },
+  currentUser,
+  onSaveProfile,
 }) {
   const { showToast } = useToast();
+  const fileInputRef = useRef(null);
 
-  const [formData, setFormData] = useState(initialUser);
-  const [avatar, setAvatar] = useState(initialUser.avatar);
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    country: "India",
+    city: "",
+    bio: "",
+  });
+  const [avatar, setAvatar] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+
+  // Initialize and sync with currentUser or localStorage
+  useEffect(() => {
+    let savedLocal = null;
+    try {
+      const raw = localStorage.getItem("gigmarket:client_personal_info");
+      if (raw) savedLocal = JSON.parse(raw);
+    } catch {}
+
+    const name = currentUser?.name || savedLocal?.name || "Client";
+    const email = currentUser?.email || savedLocal?.email || "";
+    const phone = currentUser?.phone || savedLocal?.phone || "+91 98765 43210";
+    const country = currentUser?.country || savedLocal?.country || "India";
+    const city = currentUser?.city || savedLocal?.city || "";
+    const bio = currentUser?.bio || savedLocal?.bio || "";
+    const userAvatar = currentUser?.avatar || savedLocal?.avatar || "";
+
+    setFormData({
+      name,
+      email,
+      phone,
+      country,
+      city,
+      bio,
+    });
+    setAvatar(userAvatar);
+  }, [currentUser]);
 
   function handleChange(field, value) {
     setFormData((prev) => ({ ...prev, [field]: value }));
   }
 
-  function handleUploadPhoto() {
-    showToast("Photo upload dialog opened. Select JPG or PNG up to 5MB.", "info");
+  function handleUploadClick() {
+    fileInputRef.current?.click();
+  }
+
+  function handleFileChange(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("File size must be under 5MB", "error");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const result = event.target?.result;
+      if (result) {
+        setAvatar(result);
+        showToast("Profile photo selected. Click 'Save Changes' to apply.", "info");
+      }
+    };
+    reader.readAsDataURL(file);
   }
 
   function handleRemovePhoto() {
-    setAvatar(null);
-    showToast("Profile photo removed. Default initials avatar will be used.", "info");
+    setAvatar("");
+    showToast("Profile photo removed. Click 'Save Changes' to apply.", "info");
   }
 
   function handleReset() {
-    setFormData(initialUser);
-    setAvatar(initialUser.avatar);
+    if (currentUser) {
+      setFormData({
+        name: currentUser.name || "",
+        email: currentUser.email || "",
+        phone: currentUser.phone || "",
+        country: currentUser.country || "India",
+        city: currentUser.city || "",
+        bio: currentUser.bio || "",
+      });
+      setAvatar(currentUser.avatar || "");
+    }
     showToast("Reverted changes to original profile information.", "info");
   }
 
-  function handleSave(e) {
+  async function handleSave(e) {
     e.preventDefault();
     setIsSaving(true);
-    setTimeout(() => {
+    try {
+      const payload = {
+        ...formData,
+        avatar,
+      };
+
+      // 1. Call persistent AuthContext / API updater
+      if (onSaveProfile) {
+        await onSaveProfile(payload);
+      }
+
+      // 2. Persist in localStorage for instant hydration across reloads
+      try {
+        localStorage.setItem("gigmarket:client_personal_info", JSON.stringify(payload));
+      } catch {}
+
+      showToast("Personal information saved and updated successfully!", "success");
+    } catch (err) {
+      showToast("Failed to save profile: " + err.message, "error");
+    } finally {
       setIsSaving(false);
-      showToast("Personal information updated successfully!", "success");
-    }, 600);
+    }
   }
 
   return (
     <div className="space-y-6">
-      
+      {/* Hidden file input for photo upload */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleFileChange}
+        className="hidden"
+      />
+
       {/* 1. Profile Photo Banner Card */}
       <section id="section-photo" className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-7 shadow-xs space-y-4">
         <div>
@@ -69,12 +152,13 @@ export default function PersonalInfoSection({
             {avatar ? (
               <img
                 src={avatar}
-                alt={formData.name}
+                alt={formData.name || "Client"}
                 className="h-24 w-24 rounded-3xl object-cover border-2 border-slate-200 shadow-sm"
               />
             ) : (
               <div className="h-24 w-24 rounded-3xl bg-gradient-to-tr from-violet-600 to-indigo-600 text-white font-headline text-2xl font-bold flex items-center justify-center shadow-sm">
-                {formData.name
+                {(formData.name || "CL")
+                  .trim()
                   .split(" ")
                   .map((n) => n[0])
                   .join("")
@@ -85,7 +169,7 @@ export default function PersonalInfoSection({
 
             <button
               type="button"
-              onClick={handleUploadPhoto}
+              onClick={handleUploadClick}
               className="absolute inset-0 rounded-3xl bg-slate-950/40 text-white opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center gap-1 transition cursor-pointer backdrop-blur-2xs"
             >
               <Camera className="w-5 h-5" />
@@ -98,7 +182,7 @@ export default function PersonalInfoSection({
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
               <button
                 type="button"
-                onClick={handleUploadPhoto}
+                onClick={handleUploadClick}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer"
               >
                 <Upload className="w-3.5 h-3.5" />
@@ -137,7 +221,6 @@ export default function PersonalInfoSection({
 
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            
             {/* Full Name */}
             <div className="space-y-1">
               <label className="block text-xs font-bold text-slate-700">
@@ -147,6 +230,7 @@ export default function PersonalInfoSection({
                 type="text"
                 value={formData.name}
                 onChange={(e) => handleChange("name", e.target.value)}
+                required
                 className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 p-3 text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-violet-600 focus:ring-4 focus:ring-violet-500/10 font-medium"
               />
             </div>
@@ -159,14 +243,14 @@ export default function PersonalInfoSection({
                 </label>
                 <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                   <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                  <span>Verified</span>
+                  <span>Account Email</span>
                 </span>
               </div>
               <input
                 type="email"
                 value={formData.email}
-                onChange={(e) => handleChange("email", e.target.value)}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 p-3 text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-violet-600 focus:ring-4 focus:ring-violet-500/10 font-medium"
+                disabled
+                className="w-full rounded-2xl border border-slate-200 bg-slate-100/70 p-3 text-xs sm:text-sm text-slate-500 font-medium cursor-not-allowed"
               />
             </div>
 
@@ -179,6 +263,7 @@ export default function PersonalInfoSection({
                 type="tel"
                 value={formData.phone}
                 onChange={(e) => handleChange("phone", e.target.value)}
+                placeholder="+91 98765 43210"
                 className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 p-3 text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-violet-600 focus:ring-4 focus:ring-violet-500/10 font-medium"
               />
             </div>
@@ -192,6 +277,7 @@ export default function PersonalInfoSection({
                 type="text"
                 value={formData.country}
                 onChange={(e) => handleChange("country", e.target.value)}
+                placeholder="India"
                 className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 p-3 text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-violet-600 focus:ring-4 focus:ring-violet-500/10 font-medium"
               />
             </div>
@@ -205,6 +291,7 @@ export default function PersonalInfoSection({
                 type="text"
                 value={formData.city}
                 onChange={(e) => handleChange("city", e.target.value)}
+                placeholder="New Delhi, India"
                 className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 p-3 text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-violet-600 focus:ring-4 focus:ring-violet-500/10 font-medium"
               />
             </div>
@@ -218,13 +305,10 @@ export default function PersonalInfoSection({
                 value={formData.bio}
                 onChange={(e) => handleChange("bio", e.target.value)}
                 rows={3}
+                placeholder="Brief summary of your company, role, or project hiring requirements."
                 className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 p-3 text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-violet-600 focus:ring-4 focus:ring-violet-500/10 font-medium leading-relaxed"
               />
-              <p className="text-[11px] text-slate-400">
-                Brief summary of your company, role, or team hiring needs.
-              </p>
             </div>
-
           </div>
 
           {/* Form Actions */}
@@ -249,7 +333,6 @@ export default function PersonalInfoSection({
           </div>
         </form>
       </section>
-
     </div>
   );
 }
