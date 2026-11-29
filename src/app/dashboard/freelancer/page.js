@@ -1,9 +1,10 @@
-import FreelancerDashboard from "@/components/dashboard/FreelancerDashboard";
+import FreelancerDashboardView from "@/components/freelancer-dashboard/FreelancerDashboardView";
 
 export const metadata = {
-  title: "Freelancer dashboard | GigNest",
+  title: "Freelancer Dashboard | GigMarket — Freelance Marketplace",
+  description: "Track your client orders, earnings overview, active gigs, and performance metrics.",
 };
 
 export default function FreelancerDashboardPage() {
-  return <FreelancerDashboard />;
+  return <FreelancerDashboardView />;
 }

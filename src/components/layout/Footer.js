@@ -12,12 +12,15 @@ export default function Footer() {
     pathname === "/forgot-password" ||
     pathname === "/reset-password" ||
     pathname.startsWith("/gigs") ||
-    pathname.startsWith("/freelancers") ||
+    pathname.startsWith("/freelancer") ||
     pathname.startsWith("/client") ||
+    pathname.startsWith("/admin") ||
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/orders") ||
     pathname.startsWith("/saved-gigs") ||
-    pathname.startsWith("/messages");
+    pathname.startsWith("/messages") ||
+    pathname.startsWith("/reviews") ||
+    pathname.startsWith("/account");
 
   if (isAuthPage) {
     return null;

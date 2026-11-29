@@ -6,7 +6,7 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "server": "node server/server.js",
+    "server": "cd server && npm start",
     "server:dev": "cd server && npm run dev",
     "dev:all": "npm run dev & (cd server && npm start)",
     "lint": "eslint"
@@ -19,7 +19,8 @@
     "next": "16.4.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-hook-form": "^7.91.0"
+    "react-hook-form": "^7.91.0",
+    "sonner": "^2.0.8"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",

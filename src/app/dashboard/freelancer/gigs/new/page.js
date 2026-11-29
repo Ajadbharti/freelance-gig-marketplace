@@ -1,21 +1,10 @@
-import DashboardShell from "@/components/dashboard/DashboardShell";
-import GigForm from "@/components/dashboard/GigForm";
+import CreateGigWizard from "@/components/freelancer-create-gig/CreateGigWizard";
 
 export const metadata = {
-  title: "Create gig | GigNest",
+  title: "Create a New Gig | GigMarket Freelancer Dashboard",
+  description: "Create and publish a new freelance service gig on GigMarket.",
 };
 
-export default function NewGigPage() {
-  return (
-    <DashboardShell
-      role="freelancer"
-      path="/dashboard/freelancer/gigs/new"
-      title="Create a gig"
-      subtitle="Describe your service so clients know exactly what they get."
-    >
-      <div className="max-w-3xl">
-        <GigForm />
-      </div>
-    </DashboardShell>
-  );
+export default function CreateNewGigPage() {
+  return <CreateGigWizard />;
 }

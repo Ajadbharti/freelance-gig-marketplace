@@ -32,7 +32,7 @@ export const SIDEBAR_ITEMS = [
   { id: "orders", label: "My Orders", icon: ShoppingBag, href: "/orders", badge: "4" },
   { id: "saved", label: "Saved Gigs", icon: Heart, href: "/saved-gigs", badge: "8" },
   { id: "messages", label: "Messages", icon: MessageSquare, href: "/messages", badge: "2", badgeColor: "bg-violet-600 text-white" },
-  { id: "reviews", label: "My Reviews", icon: Star, href: "#my-reviews" },
+  { id: "reviews", label: "My Reviews", icon: Star, href: "/reviews" },
   { id: "settings", label: "Account Settings", icon: Settings, href: "/account" },
 ];
 

@@ -1,9 +1,10 @@
-import AccountSettings from "@/components/auth/AccountSettings";
+import ClientAccountView from "@/components/client-account/ClientAccountView";
 
 export const metadata = {
-  title: "Account settings | GigNest",
+  title: "Account Settings | GigMarket — Freelance Marketplace",
+  description: "Manage your personal profile, credentials, notifications, and security preferences.",
 };
 
 export default function AccountPage() {
-  return <AccountSettings />;
+  return <ClientAccountView />;
 }
